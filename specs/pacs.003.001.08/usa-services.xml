@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<services xmlns="urn:swift:com:swift:standards:usa:008">
+    <release-info id="pacs.003.001.08-1.0.7">
+        <name>FIToFICustomerDirectDebit</name>
+        <description>Scope
+The FinancialInstitutionToFinancialInstitutionCustomerDirectDebit message is sent by the creditor agent to the debtor agent, directly or through other agents and/or a payment clearing and settlement system.
+It is used to collect funds from a debtor account for a creditor.
+Usage
+The FItoFICustomerDirectDebit message can contain one or more customer direct debit instructions.
+The FIToFICustomerDirectDebit message does not allow for grouping.
+The FItoFICustomerDirectDebit message may or may not contain mandate related information, that is extracts from a mandate, such as the MandateIdentification or DateOfSignature. The FIToFICustomerDirectDebit message must not be considered as a mandate.
+The FItoFICustomerDirectDebit message can be used in domestic and cross-border scenarios.</description>
+        <version>1.0.7</version>
+        <vendor>SWIFT</vendor>
+        <release-date>2025-03-31T23:07:58.907Z</release-date>
+    </release-info>
+    <standards-services>
+        <standards-service id="pacs.003.001.08-SyntaxValidation-1.0.7">
+            <name>FIToFICustomerDirectDebit pacs.003.001.08 Syntax Validation</name>
+            <description>FIToFICustomerDirectDebit pacs.003.001.08 Syntax Validation</description>
+            <api>Syntax Validation</api>
+            <api-version>1.0.0</api-version>
+            <supports-msg-def>
+                <msg-def part-name="document" refid="pacs.003.001.08"/>
+            </supports-msg-def>
+            <requires-artefact>
+                <artefact refid="Enriched.pacs.003.001.08.xsd-1.0.7"/>
+            </requires-artefact>
+        </standards-service>
+        <standards-service id="pacs.003.001.08-Visualization-1.0.7">
+            <name>FIToFICustomerDirectDebit pacs.003.001.08 Visualization</name>
+            <description>FIToFICustomerDirectDebit pacs.003.001.08 Visualization</description>
+            <api>Visualization</api>
+            <api-version>1.0.0</api-version>
+            <supports-msg-def>
+                <msg-def part-name="document" refid="pacs.003.001.08"/>
+            </supports-msg-def>
+            <requires-artefact>
+                <artefact refid="Enriched.pacs.003.001.08.xsd-1.0.7"/>
+            </requires-artefact>
+        </standards-service>
+        <standards-service id="pacs.003.001.08-Retrieval-1.0.7">
+            <name>FIToFICustomerDirectDebit pacs.003.001.08 Retrieval</name>
+            <description>FIToFICustomerDirectDebit pacs.003.001.08 Retrieval</description>
+            <api>Retrieval</api>
+            <api-version>1.0.0</api-version>
+            <supports-msg-def>
+                <msg-def part-name="document" refid="pacs.003.001.08"/>
+            </supports-msg-def>
+            <requires-artefact>
+                <artefact refid="Enriched.pacs.003.001.08.xsd-1.0.7"/>
+            </requires-artefact>
+        </standards-service>
+    </standards-services>
+    <artefacts>
+        <artefact id="Enriched.pacs.003.001.08.xsd-1.0.7">
+            <name>XSD Enriched.pacs.003.001.08.xsd</name>
+            <description>XSD Enriched.pacs.003.001.08.xsd</description>
+            <type>XSD_DOC</type>
+            <type-version>1.0.7</type-version>
+            <location>pacs.003.001.08/XSD/DOC/pacs.003.001.08.xsd</location>
+            <parameters>
+                <namespace>urn:iso:std:iso:20022:tech:xsd:pacs.003.001.08</namespace>
+            </parameters>
+        </artefact>
+    </artefacts>
+</services>

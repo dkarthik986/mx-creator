@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<message-definitions xmlns="urn:swift:com:swift:standards:usa:008">
+    <base-market-practices>
+        <base-market-practice id="swift.cbprplus">
+            <name>swift.cbprplus</name>
+            <description>Cross-Border Payments and Reporting Plus (CBPR+) Standards Packages Base Message Definitions</description>
+        </base-market-practice>
+    </base-market-practices>
+    <market-practices>
+        <market-practice id="swift.cbprplus.05">
+            <name>swift.cbprplus.05</name>
+            <description>Cross-Border Payments and Reporting Plus (CBPR+) Standards Packages Usage Guideline Definitions</description>
+            <base refid="swift.cbprplus"/>
+            <version>05</version>
+            <parameters>
+                <parameter key="request-sub-type-support">Allowed</parameter>
+            </parameters>
+        </market-practice>
+    </market-practices>
+    <business-message-definitions>
+        <business-message-definition id="pacs.008.001.08-swift.cbprplus.stp.03">
+            <name>CBPRPlus-pacs.008.001.08_STP_FIToFICustomerCreditTransfer</name>
+            <description>Principles:
+
+1A. AGENTS IDENTIFICATION - Textual Rules
+
+-&gt; BICFI is mandatory and the ClearingSystemMemberIdentification and LEI may complement – However, in case of conflicting information, the BICFI will always take precedence.
+
+1B. DEBTOR/CREDITOR - PARTY IDENTIFICATION - Textual Rules
+
+-&gt; If AnyBIC is present, then (Name and Postal Address) is NOT allowed (other elements remain optional) - However, in case of conflicting information, AnyBIC will always take precedence.
+
+-&gt; If Name is present, it is recommended to use Postal Address
+
+
+2. Single transactions only are allowed - The pacs.008 STP allows the exchange of single customer credit transfers using a restricted set of fields and format options of the core pacs.008 to make it straight through processable. The pacs.008 STP is a compatible subset of the core pacs.008 that is documented separately.
+
+This UG also meets the EU requirements for the identification of the parties.
+
+
+3. Character Set:
+
+All proprietary and Text fields EXCLUDING Name and Address for all actors and Related Remittance Information and Remittance are limited to the FIN-X-Character set.
+
+All Name and Address for all actors, Related Remittance Information and Remittance Information (structured and unstructured), Email Address where included as part of a proxy element are extended to support the following additional characters:
+
+  !#$&amp;%*=^_’{|}~";&lt;&gt;@[\]
+
+&lt; is replaced with &amp;lt;
+&gt; is replaced with &amp;gt;
+
+
+</description>
+            <namespace>urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08</namespace>
+            <message-type refid="pacs.008.001"/>
+            <market-practice refid="swift.cbprplus.05"/>
+            <usage-guideline>https://www2.swift.com/mystandards/#/mp/mx/_q0jt4JpiEe6MIJTGjiktfA/version/17/_q0xwUJpiEe6MIJTGjiktfA/!content</usage-guideline>
+            <usage-identifier>swift.cbprplus.stp.03</usage-identifier>
+            <header required="true" refid="pacs.008.001.08-swift.cbprplus.stp.03_BAH"/>
+            <document required="true" refid="pacs.008.001.08"/>
+        </business-message-definition>
+    </business-message-definitions>
+</message-definitions>

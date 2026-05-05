@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<services xmlns="urn:swift:com:swift:standards:usa:008">
+    <release-info id="pacs.009.001.08-1.0.7">
+        <name>FinancialInstitutionCreditTransfer</name>
+        <description>Scope
+The FinancialInstitutionCreditTransfer message is sent by a debtor financial institution to a creditor financial institution, directly or through other agents and/or a payment clearing and settlement system.
+It is used to move funds from a debtor account to a creditor, where both debtor and creditor are financial institutions.
+Usage
+The FinancialInstitutionCreditTransfer message is exchanged between agents and can contain one or more credit transfer instructions where debtor and creditor are both financial institutions.
+The FinancialInstitutionCreditTransfer message does not allow for grouping: a CreditTransferTransactionInformation block must be present for each credit transfer transaction.
+The FinancialInstitutionCreditTransfer message can be used in domestic and cross-border scenarios.</description>
+        <version>1.0.7</version>
+        <vendor>SWIFT</vendor>
+        <release-date>2025-03-31T23:08:02.237Z</release-date>
+    </release-info>
+    <standards-services>
+        <standards-service id="pacs.009.001.08-SyntaxValidation-1.0.7">
+            <name>FinancialInstitutionCreditTransfer pacs.009.001.08 Syntax Validation</name>
+            <description>FinancialInstitutionCreditTransfer pacs.009.001.08 Syntax Validation</description>
+            <api>Syntax Validation</api>
+            <api-version>1.0.0</api-version>
+            <supports-msg-def>
+                <msg-def part-name="document" refid="pacs.009.001.08"/>
+            </supports-msg-def>
+            <requires-artefact>
+                <artefact refid="Enriched.pacs.009.001.08.xsd-1.0.7"/>
+            </requires-artefact>
+        </standards-service>
+        <standards-service id="pacs.009.001.08-Visualization-1.0.7">
+            <name>FinancialInstitutionCreditTransfer pacs.009.001.08 Visualization</name>
+            <description>FinancialInstitutionCreditTransfer pacs.009.001.08 Visualization</description>
+            <api>Visualization</api>
+            <api-version>1.0.0</api-version>
+            <supports-msg-def>
+                <msg-def part-name="document" refid="pacs.009.001.08"/>
+            </supports-msg-def>
+            <requires-artefact>
+                <artefact refid="Enriched.pacs.009.001.08.xsd-1.0.7"/>
+            </requires-artefact>
+        </standards-service>
+        <standards-service id="pacs.009.001.08-Retrieval-1.0.7">
+            <name>FinancialInstitutionCreditTransfer pacs.009.001.08 Retrieval</name>
+            <description>FinancialInstitutionCreditTransfer pacs.009.001.08 Retrieval</description>
+            <api>Retrieval</api>
+            <api-version>1.0.0</api-version>
+            <supports-msg-def>
+                <msg-def part-name="document" refid="pacs.009.001.08"/>
+            </supports-msg-def>
+            <requires-artefact>
+                <artefact refid="Enriched.pacs.009.001.08.xsd-1.0.7"/>
+            </requires-artefact>
+        </standards-service>
+    </standards-services>
+    <artefacts>
+        <artefact id="Enriched.pacs.009.001.08.xsd-1.0.7">
+            <name>XSD Enriched.pacs.009.001.08.xsd</name>
+            <description>XSD Enriched.pacs.009.001.08.xsd</description>
+            <type>XSD_DOC</type>
+            <type-version>1.0.7</type-version>
+            <location>pacs.009.001.08/XSD/DOC/pacs.009.001.08.xsd</location>
+            <parameters>
+                <namespace>urn:iso:std:iso:20022:tech:xsd:pacs.009.001.08</namespace>
+            </parameters>
+        </artefact>
+    </artefacts>
+</services>

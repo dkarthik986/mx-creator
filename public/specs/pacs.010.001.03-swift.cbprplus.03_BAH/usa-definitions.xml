@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<message-definitions xmlns="urn:swift:com:swift:standards:usa:008">
+    <base-market-practices>
+        <base-market-practice id="swift.cbprplus">
+            <name>swift.cbprplus</name>
+            <description>Cross-Border Payments and Reporting Plus (CBPR+) Standards Packages Base Message Definitions</description>
+        </base-market-practice>
+    </base-market-practices>
+    <market-practices>
+        <market-practice id="swift.cbprplus.05">
+            <name>swift.cbprplus.05</name>
+            <description>Cross-Border Payments and Reporting Plus (CBPR+) Standards Packages Usage Guideline Definitions</description>
+            <base refid="swift.cbprplus"/>
+            <version>05</version>
+            <parameters>
+                <parameter key="request-sub-type-support">Allowed</parameter>
+            </parameters>
+        </market-practice>
+    </market-practices>
+    <business-message-definitions>
+        <business-message-definition id="pacs.010.001.03-swift.cbprplus.03_BAH">
+            <name>BusinessApplicationHeaderV02</name>
+            <description>BusinessApplicationHeaderV02
+The Business Layer deals with Business Messages. The behaviour of the Business Messages is fully described by the Business Transaction and the structure of the Business Messages is fully described by the Message Definitions and related Message Rules, Rules and Market Practices. All of which are registered in the ISO 20022 Repository.
+A single new Business Message (with its accompagnying business application header) is created - by the sending MessagingEndpoint - for each business event; that is each interaction in a Business Transaction. A Business Message adheres to the following principles:
+" A Business Message (and its business application header) must not contain information about the Message Transport System or the mechanics or mechanism of message sending, transportation, or receipt. 
+" A Business Message must be comprehensible outside of the context of the Transport Message. That is the Business Message must not require knowledge of the Transport Message to be understood.
+" A Business Message may contain headers, footers, and envelopes that are meaningful for the business. When present, they are treated as any other message content, which means that they are considered part of the Message Definition of the Business Message and as such will be part of the ISO 20022 Repository.
+" A Business Message refers to Business Actors by their Name. Each instance of a Business Actor has one Name. The Business Actor must not be referred to in the Transport Layer.
+Specific usage of this BusinessMessageHeader may be defined by the relevant SEG.</description>
+            <namespace>urn:iso:std:iso:20022:tech:xsd:head.001.001.02</namespace>
+            <message-type refid="head.001.001"/>
+            <market-practice refid="swift.cbprplus.05"/>
+            <usage-identifier>swift.cbprplus.03</usage-identifier>
+            <document required="true" refid="head.001.001.02"/>
+        </business-message-definition>
+    </business-message-definitions>
+</message-definitions>

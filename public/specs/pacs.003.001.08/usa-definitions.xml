@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<message-definitions xmlns="urn:swift:com:swift:standards:usa:008">
+    <message-types>
+        <message-type id="pacs.003.001">
+            <name>FIToFICustomerDirectDebit</name>
+            <description>Scope
+The FinancialInstitutionToFinancialInstitutionCustomerDirectDebit message is sent by the creditor agent to the debtor agent, directly or through other agents and/or a payment clearing and settlement system.
+It is used to collect funds from a debtor account for a creditor.
+Usage
+The FItoFICustomerDirectDebit message can contain one or more customer direct debit instructions.
+The FIToFICustomerDirectDebit message does not allow for grouping.
+The FItoFICustomerDirectDebit message may or may not contain mandate related information, that is extracts from a mandate, such as the MandateIdentification or DateOfSignature. The FIToFICustomerDirectDebit message must not be considered as a mandate.
+The FItoFICustomerDirectDebit message can be used in domestic and cross-border scenarios.</description>
+        </message-type>
+    </message-types>
+    <base-message-definitions>
+        <base-message-definition id="pacs.003.001.08">
+            <name>FIToFICustomerDirectDebit</name>
+            <description>Scope
+The FinancialInstitutionToFinancialInstitutionCustomerDirectDebit message is sent by the creditor agent to the debtor agent, directly or through other agents and/or a payment clearing and settlement system.
+It is used to collect funds from a debtor account for a creditor.
+Usage
+The FItoFICustomerDirectDebit message can contain one or more customer direct debit instructions.
+The FIToFICustomerDirectDebit message does not allow for grouping.
+The FItoFICustomerDirectDebit message may or may not contain mandate related information, that is extracts from a mandate, such as the MandateIdentification or DateOfSignature. The FIToFICustomerDirectDebit message must not be considered as a mandate.
+The FItoFICustomerDirectDebit message can be used in domestic and cross-border scenarios.</description>
+            <namespace>urn:iso:std:iso:20022:tech:xsd:pacs.003.001.08</namespace>
+            <message-type refid="pacs.003.001"/>
+        </base-message-definition>
+    </base-message-definitions>
+</message-definitions>

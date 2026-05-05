@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<message-definitions xmlns="urn:swift:com:swift:standards:usa:008">
+    <base-market-practices>
+        <base-market-practice id="swift.cbprplus">
+            <name>swift.cbprplus</name>
+            <description>Cross-Border Payments and Reporting Plus (CBPR+) Standards Packages Base Message Definitions</description>
+        </base-market-practice>
+    </base-market-practices>
+    <market-practices>
+        <market-practice id="swift.cbprplus.05">
+            <name>swift.cbprplus.05</name>
+            <description>Cross-Border Payments and Reporting Plus (CBPR+) Standards Packages Usage Guideline Definitions</description>
+            <base refid="swift.cbprplus"/>
+            <version>05</version>
+            <parameters>
+                <parameter key="request-sub-type-support">Allowed</parameter>
+            </parameters>
+        </market-practice>
+    </market-practices>
+    <business-message-definitions>
+        <business-message-definition id="pacs.009.001.08-swift.cbprplus.adv.03">
+            <name>CBPRPlus-pacs.009.001.08_ADV_FinancialInstitutionCreditTransfer</name>
+            <description>Principles:
+
+1. AGENTS IDENTIFICATION - Textual Rules
+
+-&gt; If BICFI is present, then (Name &amp; Postal Address) is NOT allowed (ClearingSystemMemberIdentification and LEI may complement) – However, in case of conflicting information, the BICFI will always take precedence.
+
+-&gt; If BICFI is absent, (Name &amp; Postal Address) OR [(Name &amp; Postal Address) and ClearingSystemMemberIdentification] must be present.
+Exception: If BICFI is absent, whenever Debtor Agent, Creditor Agent and all agents in between are located within the same country, the clearing code only may be used.
+
+Note: "Instructing/ Instructed Agents" must be identified with a BICFI - Clearing System Members Identification and LEI are optional.
+
+2. This usage guideline covers the scenario "Advise for transfer of funds" and the pacs.009ADV is sent to pre-advice the receipt of the cover via a pacs.009 CORE. 
+IMPORTANT NOTE: in such scenario, the pacs.009 ADV message is sent by a debtor financial institution to a creditor financial institution, directly or through other agents. It is NEVER sent via a payment clearing and settlement system, the settlement will happen with the pacs.009 CORE.
+
+-&gt; More information on this scenario can be found in the UHB.
+
+
+3. Character Set:
+
+All proprietary and Text fields EXCLUDING Name and Address for all actors and Related Remittance Information and Remittance are limited to the FIN-X-Character set.
+
+All Name and Address for all actors, Related Remittance Information and Remittance Information (structured and unstructured), Email Address where included as part of a proxy element are extended to support the following additional characters:
+
+  !#$&amp;%*=^_’{|}~";&lt;&gt;@[\]
+
+&lt; is replaced with &amp;lt;
+&gt; is replaced with &amp;gt;
+
+
+4. CBPR_Agent_PointToPointOnSWIFT:
+
+If the transaction is exchanged on the SWIFT network (ie if the instructing agent/sender and instruted agent/receiver of the message are on SWIFT), then BICFI is mandatory and other elements are optional, eg LEI
+
+</description>
+            <namespace>urn:iso:std:iso:20022:tech:xsd:pacs.009.001.08</namespace>
+            <message-type refid="pacs.009.001"/>
+            <market-practice refid="swift.cbprplus.05"/>
+            <usage-guideline>https://www2.swift.com/mystandards/#/mp/mx/_q0jt4JpiEe6MIJTGjiktfA/version/17/_q0s30JpiEe6MIJTGjiktfA/!content</usage-guideline>
+            <usage-identifier>swift.cbprplus.adv.03</usage-identifier>
+            <header required="true" refid="pacs.009.001.08-swift.cbprplus.adv.03_BAH"/>
+            <document required="true" refid="pacs.009.001.08"/>
+        </business-message-definition>
+    </business-message-definitions>
+</message-definitions>

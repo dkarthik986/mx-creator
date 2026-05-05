@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<services xmlns="urn:swift:com:swift:standards:usa:008">
+    <release-info id="swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1">
+        <name>Usage Guideline Message definitions for Cross-Border Payments and Reporting Plus (CBPR+) Standards Packages</name>
+        <description>This package contains the Cross-Border Payments and Reporting Plus (CBPR+) Standards Packages Usage Guideline definitions.</description>
+        <version>5.0.1</version>
+        <vendor>SWIFT</vendor>
+        <release-date>2025-06-04T14:16:38.592Z</release-date>
+    </release-info>
+    <standards-services>
+        <standards-service id="pacs.009.001.08-swift.cbprplus.adv.03-SyntaxValidation-5.0.1">
+            <name>CBPRPlus-pacs.009.001.08_ADV_FinancialInstitutionCreditTransfer Syntax Validation</name>
+            <description>CBPRPlus-pacs.009.001.08_ADV_FinancialInstitutionCreditTransfer Syntax Validation</description>
+            <api>Syntax Validation</api>
+            <api-version>1.0.0</api-version>
+            <supports-market-practice>
+                <market-practice refid="swift.cbprplus.05"/>
+            </supports-market-practice>
+            <supports-msg-def>
+                <msg-def part-name="document" refid="pacs.009.001.08-swift.cbprplus.adv.03"/>
+            </supports-msg-def>
+            <requires-artefact>
+                <artefact refid="Enriched.pacs.009.001.08-swift.cbprplus.adv.03.xsd-5.0.1"/>
+            </requires-artefact>
+        </standards-service>
+        <standards-service id="pacs.009.001.08-swift.cbprplus.adv.03-Visualization-5.0.1">
+            <name>CBPRPlus-pacs.009.001.08_ADV_FinancialInstitutionCreditTransfer Visualization</name>
+            <description>CBPRPlus-pacs.009.001.08_ADV_FinancialInstitutionCreditTransfer Visualization</description>
+            <api>Visualization</api>
+            <api-version>1.0.0</api-version>
+            <supports-market-practice>
+                <market-practice refid="swift.cbprplus.05"/>
+            </supports-market-practice>
+            <supports-msg-def>
+                <msg-def part-name="document" refid="pacs.009.001.08-swift.cbprplus.adv.03"/>
+            </supports-msg-def>
+            <requires-artefact>
+                <artefact refid="Enriched.pacs.009.001.08-swift.cbprplus.adv.03.xsd-5.0.1"/>
+            </requires-artefact>
+        </standards-service>
+        <standards-service id="pacs.009.001.08-swift.cbprplus.adv.03-Retrieval-5.0.1">
+            <name>CBPRPlus-pacs.009.001.08_ADV_FinancialInstitutionCreditTransfer Retrieval</name>
+            <description>CBPRPlus-pacs.009.001.08_ADV_FinancialInstitutionCreditTransfer Retrieval</description>
+            <api>Retrieval</api>
+            <api-version>1.0.0</api-version>
+            <supports-market-practice>
+                <market-practice refid="swift.cbprplus.05"/>
+            </supports-market-practice>
+            <supports-msg-def>
+                <msg-def part-name="document" refid="pacs.009.001.08-swift.cbprplus.adv.03"/>
+            </supports-msg-def>
+            <requires-artefact>
+                <artefact refid="Enriched.pacs.009.001.08-swift.cbprplus.adv.03.xsd-5.0.1"/>
+            </requires-artefact>
+        </standards-service>
+    </standards-services>
+    <artefacts>
+        <artefact id="Enriched.pacs.009.001.08-swift.cbprplus.adv.03.xsd-5.0.1">
+            <name>XSD Enriched.pacs.009.001.08-swift.cbprplus.adv.03.xsd</name>
+            <description>XSD Enriched.pacs.009.001.08-swift.cbprplus.adv.03.xsd</description>
+            <type>XSD_DOC</type>
+            <type-version>5.0.1</type-version>
+            <location>pacs.009.001.08-swift.cbprplus.adv.03/XSD/DOC/pacs.009.001.08-swift.cbprplus.adv.03.xsd</location>
+            <parameters>
+                <namespace>urn:iso:std:iso:20022:tech:xsd:pacs.009.001.08</namespace>
+            </parameters>
+        </artefact>
+    </artefacts>
+</services>

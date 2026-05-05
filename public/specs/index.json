@@ -1,0 +1,1121 @@
+{
+  "generatedAt": "2026-05-01T08:48:50.176Z",
+  "count": 25,
+  "specs": [
+    {
+      "id": "pacs.002.001.10",
+      "label": "pacs.002.001.10",
+      "folder": "pacs.002.001.10",
+      "files": {
+        "definition": "specs/pacs.002.001.10/usa-definitions.xml",
+        "services": "specs/pacs.002.001.10/usa-services.xml",
+        "xsd": "specs/pacs.002.001.10/XSD/DOC/pacs.002.001.10.xsd"
+      },
+      "definition": {
+        "messageTypeId": "pacs.002.001",
+        "baseMessageDefinitionId": "pacs.002.001.10",
+        "name": "FIToFIPaymentStatusReport",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10",
+        "description": "Scope\nThe FIToFIPaymentStatusReport message is sent by an instructed agent to the previous party in the payment chain. It is used to inform this party about the positive or negative status of an instruction (either single or file). It is also used to report on a pending instruction.\nUsage\nThe FIToFIPaymentStatusReport message is exchanged between agents to provide status information about instructions previously sent. Its usage will always be governed by a bilateral agreement between the agents.\nThe FIToFIPaymentStatusReport message can be used to provide information about the status (e.g. rejection, acceptance) of a credit transfer instruction, a direct debit instruction, as well as other intra-agent instructions (for example FIToFIPaymentCancellationRequest).\nThe FIToFIPaymentStatusReport message refers to the original instruction(s) by means of references only or by means of references and a set of elements from the original instruction.\nThe FIToFIPaymentStatusReport message can be used in domestic and cross-border scenarios.\nThe FIToFIPaymentStatusReport may also be sent to the receiver of the payment in a real time payment scenario, as both sides of the transactions must be informed of the status of the transaction (for example either the beneficiary is credited, or the transaction is rejected)."
+      },
+      "services": {
+        "releaseId": "pacs.002.001.10-1.0.7",
+        "version": "1.0.7",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-03-31T23:07:58.559Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.002.001.10.xsd-1.0.7",
+            "location": "pacs.002.001.10/XSD/DOC/pacs.002.001.10.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10",
+        "rootElements": [
+          "Document",
+          "FIToFIPmtStsRpt"
+        ],
+        "complexTypeCount": 90,
+        "simpleTypeCount": 62,
+        "choiceCount": 27,
+        "sequenceCount": 62
+      }
+    },
+    {
+      "id": "pacs.002.001.10-swift.cbprplus.03",
+      "label": "pacs.002.001.10 swift.cbprplus.03",
+      "folder": "pacs.002.001.10-swift.cbprplus.03",
+      "files": {
+        "definition": "specs/pacs.002.001.10-swift.cbprplus.03/usa-definitions.xml",
+        "services": "specs/pacs.002.001.10-swift.cbprplus.03/usa-services.xml",
+        "xsd": "specs/pacs.002.001.10-swift.cbprplus.03/XSD/DOC/pacs.002.001.10-swift.cbprplus.03.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.431Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.002.001.10-swift.cbprplus.03.xsd-5.0.1",
+            "location": "pacs.002.001.10-swift.cbprplus.03/XSD/DOC/pacs.002.001.10-swift.cbprplus.03.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:pacs.002.001.10",
+        "rootElements": [
+          "Document",
+          "FIToFIPmtStsRpt"
+        ],
+        "complexTypeCount": 22,
+        "simpleTypeCount": 20,
+        "choiceCount": 6,
+        "sequenceCount": 16
+      }
+    },
+    {
+      "id": "pacs.002.001.10-swift.cbprplus.03_BAH",
+      "label": "pacs.002.001.10 swift.cbprplus.03_BAH",
+      "folder": "pacs.002.001.10-swift.cbprplus.03_BAH",
+      "files": {
+        "definition": "specs/pacs.002.001.10-swift.cbprplus.03_BAH/usa-definitions.xml",
+        "services": "specs/pacs.002.001.10-swift.cbprplus.03_BAH/usa-services.xml",
+        "xsd": "specs/pacs.002.001.10-swift.cbprplus.03_BAH/XSD/DOC/pacs.002.001.10-swift.cbprplus.03_BAH.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.443Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.002.001.10-swift.cbprplus.03_BAH.xsd-5.0.1",
+            "location": "pacs.002.001.10-swift.cbprplus.03_BAH/XSD/DOC/pacs.002.001.10-swift.cbprplus.03_BAH.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "rootElements": [
+          "AppHdr"
+        ],
+        "complexTypeCount": 8,
+        "simpleTypeCount": 14,
+        "choiceCount": 2,
+        "sequenceCount": 6
+      }
+    },
+    {
+      "id": "pacs.003.001.08",
+      "label": "pacs.003.001.08",
+      "folder": "pacs.003.001.08",
+      "files": {
+        "definition": "specs/pacs.003.001.08/usa-definitions.xml",
+        "services": "specs/pacs.003.001.08/usa-services.xml",
+        "xsd": "specs/pacs.003.001.08/XSD/DOC/pacs.003.001.08.xsd"
+      },
+      "definition": {
+        "messageTypeId": "pacs.003.001",
+        "baseMessageDefinitionId": "pacs.003.001.08",
+        "name": "FIToFICustomerDirectDebit",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.003.001.08",
+        "description": "Scope\nThe FinancialInstitutionToFinancialInstitutionCustomerDirectDebit message is sent by the creditor agent to the debtor agent, directly or through other agents and/or a payment clearing and settlement system.\nIt is used to collect funds from a debtor account for a creditor.\nUsage\nThe FItoFICustomerDirectDebit message can contain one or more customer direct debit instructions.\nThe FIToFICustomerDirectDebit message does not allow for grouping.\nThe FItoFICustomerDirectDebit message may or may not contain mandate related information, that is extracts from a mandate, such as the MandateIdentification or DateOfSignature. The FIToFICustomerDirectDebit message must not be considered as a mandate.\nThe FItoFICustomerDirectDebit message can be used in domestic and cross-border scenarios."
+      },
+      "services": {
+        "releaseId": "pacs.003.001.08-1.0.7",
+        "version": "1.0.7",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-03-31T23:07:58.907Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.003.001.08.xsd-1.0.7",
+            "location": "pacs.003.001.08/XSD/DOC/pacs.003.001.08.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:pacs.003.001.08",
+        "rootElements": [
+          "Document",
+          "FIToFICstmrDrctDbt"
+        ],
+        "complexTypeCount": 91,
+        "simpleTypeCount": 67,
+        "choiceCount": 24,
+        "sequenceCount": 65
+      }
+    },
+    {
+      "id": "pacs.003.001.08-swift.cbprplus.02",
+      "label": "pacs.003.001.08 swift.cbprplus.02",
+      "folder": "pacs.003.001.08-swift.cbprplus.02",
+      "files": {
+        "definition": "specs/pacs.003.001.08-swift.cbprplus.02/usa-definitions.xml",
+        "services": "specs/pacs.003.001.08-swift.cbprplus.02/usa-services.xml",
+        "xsd": "specs/pacs.003.001.08-swift.cbprplus.02/XSD/DOC/pacs.003.001.08-swift.cbprplus.02.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.003.001.08",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.453Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.003.001.08-swift.cbprplus.02.xsd-5.0.1",
+            "location": "pacs.003.001.08-swift.cbprplus.02/XSD/DOC/pacs.003.001.08-swift.cbprplus.02.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:pacs.003.001.08",
+        "rootElements": [
+          "Document",
+          "FIToFICstmrDrctDbt"
+        ],
+        "complexTypeCount": 125,
+        "simpleTypeCount": 67,
+        "choiceCount": 33,
+        "sequenceCount": 90
+      }
+    },
+    {
+      "id": "pacs.003.001.08-swift.cbprplus.02_BAH",
+      "label": "pacs.003.001.08 swift.cbprplus.02_BAH",
+      "folder": "pacs.003.001.08-swift.cbprplus.02_BAH",
+      "files": {
+        "definition": "specs/pacs.003.001.08-swift.cbprplus.02_BAH/usa-definitions.xml",
+        "services": "specs/pacs.003.001.08-swift.cbprplus.02_BAH/usa-services.xml",
+        "xsd": "specs/pacs.003.001.08-swift.cbprplus.02_BAH/XSD/DOC/pacs.003.001.08-swift.cbprplus.02_BAH.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.473Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.003.001.08-swift.cbprplus.02_BAH.xsd-5.0.1",
+            "location": "pacs.003.001.08-swift.cbprplus.02_BAH/XSD/DOC/pacs.003.001.08-swift.cbprplus.02_BAH.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "rootElements": [
+          "AppHdr"
+        ],
+        "complexTypeCount": 8,
+        "simpleTypeCount": 14,
+        "choiceCount": 2,
+        "sequenceCount": 6
+      }
+    },
+    {
+      "id": "pacs.004.001.09",
+      "label": "pacs.004.001.09",
+      "folder": "pacs.004.001.09",
+      "files": {
+        "definition": "specs/pacs.004.001.09/usa-definitions.xml",
+        "services": "specs/pacs.004.001.09/usa-services.xml",
+        "xsd": "specs/pacs.004.001.09/XSD/DOC/pacs.004.001.09.xsd"
+      },
+      "definition": {
+        "messageTypeId": "pacs.004.001",
+        "baseMessageDefinitionId": "pacs.004.001.09",
+        "name": "PaymentReturn",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.004.001.09",
+        "description": "Scope\nThe PaymentReturn message is sent by an agent to the previous agent in the payment chain to undo a payment previously settled.\nUsage\nThe PaymentReturn message is exchanged between agents to return funds after settlement of credit transfer instructions (that is FIToFICustomerCreditTransfer message and FinancialInstitutionCreditTransfer message) or direct debit instructions (FIToFICustomerDirectDebit message).\nThe PaymentReturn message should not be used between agents and non-financial institution customers. Non-financial institution customers will be informed about a debit or a credit on their account(s) through a BankToCustomerDebitCreditNotification message ('notification') and/or BankToCustomerAccountReport/BankToCustomerStatement message ('statement').\nThe PaymentReturn message can be used to return single instructions or multiple instructions from one or different files.\nThe PaymentReturn message can be used in domestic and cross-border scenarios.\nThe PaymentReturn message refers to the original instruction(s) by means of references only or by means of references and a set of elements from the original instruction."
+      },
+      "services": {
+        "releaseId": "pacs.004.001.09-1.0.7",
+        "version": "1.0.7",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-03-31T23:07:59.322Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.004.001.09.xsd-1.0.7",
+            "location": "pacs.004.001.09/XSD/DOC/pacs.004.001.09.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:pacs.004.001.09",
+        "rootElements": [
+          "Document",
+          "PmtRtr"
+        ],
+        "complexTypeCount": 93,
+        "simpleTypeCount": 67,
+        "choiceCount": 28,
+        "sequenceCount": 63
+      }
+    },
+    {
+      "id": "pacs.004.001.09-swift.cbprplus.03",
+      "label": "pacs.004.001.09 swift.cbprplus.03",
+      "folder": "pacs.004.001.09-swift.cbprplus.03",
+      "files": {
+        "definition": "specs/pacs.004.001.09-swift.cbprplus.03/usa-definitions.xml",
+        "services": "specs/pacs.004.001.09-swift.cbprplus.03/usa-services.xml",
+        "xsd": "specs/pacs.004.001.09-swift.cbprplus.03/XSD/DOC/pacs.004.001.09-swift.cbprplus.03.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.004.001.09",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.483Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.004.001.09-swift.cbprplus.03.xsd-5.0.1",
+            "location": "pacs.004.001.09-swift.cbprplus.03/XSD/DOC/pacs.004.001.09-swift.cbprplus.03.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:pacs.004.001.09",
+        "rootElements": [
+          "Document",
+          "PmtRtr"
+        ],
+        "complexTypeCount": 146,
+        "simpleTypeCount": 67,
+        "choiceCount": 46,
+        "sequenceCount": 98
+      }
+    },
+    {
+      "id": "pacs.004.001.09-swift.cbprplus.03_BAH",
+      "label": "pacs.004.001.09 swift.cbprplus.03_BAH",
+      "folder": "pacs.004.001.09-swift.cbprplus.03_BAH",
+      "files": {
+        "definition": "specs/pacs.004.001.09-swift.cbprplus.03_BAH/usa-definitions.xml",
+        "services": "specs/pacs.004.001.09-swift.cbprplus.03_BAH/usa-services.xml",
+        "xsd": "specs/pacs.004.001.09-swift.cbprplus.03_BAH/XSD/DOC/pacs.004.001.09-swift.cbprplus.03_BAH.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.503Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.004.001.09-swift.cbprplus.03_BAH.xsd-5.0.1",
+            "location": "pacs.004.001.09-swift.cbprplus.03_BAH/XSD/DOC/pacs.004.001.09-swift.cbprplus.03_BAH.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "rootElements": [
+          "AppHdr"
+        ],
+        "complexTypeCount": 8,
+        "simpleTypeCount": 14,
+        "choiceCount": 2,
+        "sequenceCount": 6
+      }
+    },
+    {
+      "id": "pacs.008.001.08-swift.cbprplus.03",
+      "label": "pacs.008.001.08 swift.cbprplus.03",
+      "folder": "pacs.008.001.08-swift.cbprplus.03",
+      "files": {
+        "definition": "specs/pacs.008.001.08-swift.cbprplus.03/usa-definitions.xml",
+        "services": "specs/pacs.008.001.08-swift.cbprplus.03/usa-services.xml",
+        "xsd": "specs/pacs.008.001.08-swift.cbprplus.03/XSD/DOC/pacs.008.001.08-swift.cbprplus.03.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.514Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.008.001.08-swift.cbprplus.03.xsd-5.0.1",
+            "location": "pacs.008.001.08-swift.cbprplus.03/XSD/DOC/pacs.008.001.08-swift.cbprplus.03.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08",
+        "rootElements": [
+          "Document",
+          "FIToFICstmrCdtTrf"
+        ],
+        "complexTypeCount": 98,
+        "simpleTypeCount": 58,
+        "choiceCount": 24,
+        "sequenceCount": 72
+      }
+    },
+    {
+      "id": "pacs.008.001.08-swift.cbprplus.03_BAH",
+      "label": "pacs.008.001.08 swift.cbprplus.03_BAH",
+      "folder": "pacs.008.001.08-swift.cbprplus.03_BAH",
+      "files": {
+        "definition": "specs/pacs.008.001.08-swift.cbprplus.03_BAH/usa-definitions.xml",
+        "services": "specs/pacs.008.001.08-swift.cbprplus.03_BAH/usa-services.xml",
+        "xsd": "specs/pacs.008.001.08-swift.cbprplus.03_BAH/XSD/DOC/pacs.008.001.08-swift.cbprplus.03_BAH.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.533Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.008.001.08-swift.cbprplus.03_BAH.xsd-5.0.1",
+            "location": "pacs.008.001.08-swift.cbprplus.03_BAH/XSD/DOC/pacs.008.001.08-swift.cbprplus.03_BAH.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "rootElements": [
+          "AppHdr"
+        ],
+        "complexTypeCount": 8,
+        "simpleTypeCount": 14,
+        "choiceCount": 2,
+        "sequenceCount": 6
+      }
+    },
+    {
+      "id": "pacs.008.001.08-swift.cbprplus.stp.03",
+      "label": "pacs.008.001.08 swift.cbprplus.stp.03",
+      "folder": "pacs.008.001.08-swift.cbprplus.stp.03",
+      "files": {
+        "definition": "specs/pacs.008.001.08-swift.cbprplus.stp.03/usa-definitions.xml",
+        "services": "specs/pacs.008.001.08-swift.cbprplus.stp.03/usa-services.xml",
+        "xsd": "specs/pacs.008.001.08-swift.cbprplus.stp.03/XSD/DOC/pacs.008.001.08-swift.cbprplus.stp.03.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.543Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.008.001.08-swift.cbprplus.stp.03.xsd-5.0.1",
+            "location": "pacs.008.001.08-swift.cbprplus.stp.03/XSD/DOC/pacs.008.001.08-swift.cbprplus.stp.03.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08",
+        "rootElements": [
+          "Document",
+          "FIToFICstmrCdtTrf"
+        ],
+        "complexTypeCount": 53,
+        "simpleTypeCount": 44,
+        "choiceCount": 15,
+        "sequenceCount": 37
+      }
+    },
+    {
+      "id": "pacs.008.001.08-swift.cbprplus.stp.03_BAH",
+      "label": "pacs.008.001.08 swift.cbprplus.stp.03_BAH",
+      "folder": "pacs.008.001.08-swift.cbprplus.stp.03_BAH",
+      "files": {
+        "definition": "specs/pacs.008.001.08-swift.cbprplus.stp.03_BAH/usa-definitions.xml",
+        "services": "specs/pacs.008.001.08-swift.cbprplus.stp.03_BAH/usa-services.xml",
+        "xsd": "specs/pacs.008.001.08-swift.cbprplus.stp.03_BAH/XSD/DOC/pacs.008.001.08-swift.cbprplus.stp.03_BAH.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.558Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.008.001.08-swift.cbprplus.stp.03_BAH.xsd-5.0.1",
+            "location": "pacs.008.001.08-swift.cbprplus.stp.03_BAH/XSD/DOC/pacs.008.001.08-swift.cbprplus.stp.03_BAH.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "rootElements": [
+          "AppHdr"
+        ],
+        "complexTypeCount": 8,
+        "simpleTypeCount": 14,
+        "choiceCount": 2,
+        "sequenceCount": 6
+      }
+    },
+    {
+      "id": "pacs.009.001.08",
+      "label": "pacs.009.001.08",
+      "folder": "pacs.009.001.08",
+      "files": {
+        "definition": "specs/pacs.009.001.08/usa-definitions.xml",
+        "services": "specs/pacs.009.001.08/usa-services.xml",
+        "xsd": "specs/pacs.009.001.08/XSD/DOC/pacs.009.001.08.xsd"
+      },
+      "definition": {
+        "messageTypeId": "pacs.009.001",
+        "baseMessageDefinitionId": "pacs.009.001.08",
+        "name": "FinancialInstitutionCreditTransfer",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.009.001.08",
+        "description": "Scope\nThe FinancialInstitutionCreditTransfer message is sent by a debtor financial institution to a creditor financial institution, directly or through other agents and/or a payment clearing and settlement system.\nIt is used to move funds from a debtor account to a creditor, where both debtor and creditor are financial institutions.\nUsage\nThe FinancialInstitutionCreditTransfer message is exchanged between agents and can contain one or more credit transfer instructions where debtor and creditor are both financial institutions.\nThe FinancialInstitutionCreditTransfer message does not allow for grouping: a CreditTransferTransactionInformation block must be present for each credit transfer transaction.\nThe FinancialInstitutionCreditTransfer message can be used in domestic and cross-border scenarios."
+      },
+      "services": {
+        "releaseId": "pacs.009.001.08-1.0.7",
+        "version": "1.0.7",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-03-31T23:08:02.237Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.009.001.08.xsd-1.0.7",
+            "location": "pacs.009.001.08/XSD/DOC/pacs.009.001.08.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:pacs.009.001.08",
+        "rootElements": [
+          "Document",
+          "FICdtTrf"
+        ],
+        "complexTypeCount": 83,
+        "simpleTypeCount": 60,
+        "choiceCount": 21,
+        "sequenceCount": 60
+      }
+    },
+    {
+      "id": "pacs.009.001.08-swift.cbprplus.03",
+      "label": "pacs.009.001.08 swift.cbprplus.03",
+      "folder": "pacs.009.001.08-swift.cbprplus.03",
+      "files": {
+        "definition": "specs/pacs.009.001.08-swift.cbprplus.03/usa-definitions.xml",
+        "services": "specs/pacs.009.001.08-swift.cbprplus.03/usa-services.xml",
+        "xsd": "specs/pacs.009.001.08-swift.cbprplus.03/XSD/DOC/pacs.009.001.08-swift.cbprplus.03.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.009.001.08",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.569Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.009.001.08-swift.cbprplus.03.xsd-5.0.1",
+            "location": "pacs.009.001.08-swift.cbprplus.03/XSD/DOC/pacs.009.001.08-swift.cbprplus.03.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:pacs.009.001.08",
+        "rootElements": [
+          "Document",
+          "FICdtTrf"
+        ],
+        "complexTypeCount": 31,
+        "simpleTypeCount": 36,
+        "choiceCount": 9,
+        "sequenceCount": 21
+      }
+    },
+    {
+      "id": "pacs.009.001.08-swift.cbprplus.03_BAH",
+      "label": "pacs.009.001.08 swift.cbprplus.03_BAH",
+      "folder": "pacs.009.001.08-swift.cbprplus.03_BAH",
+      "files": {
+        "definition": "specs/pacs.009.001.08-swift.cbprplus.03_BAH/usa-definitions.xml",
+        "services": "specs/pacs.009.001.08-swift.cbprplus.03_BAH/usa-services.xml",
+        "xsd": "specs/pacs.009.001.08-swift.cbprplus.03_BAH/XSD/DOC/pacs.009.001.08-swift.cbprplus.03_BAH.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.582Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.009.001.08-swift.cbprplus.03_BAH.xsd-5.0.1",
+            "location": "pacs.009.001.08-swift.cbprplus.03_BAH/XSD/DOC/pacs.009.001.08-swift.cbprplus.03_BAH.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "rootElements": [
+          "AppHdr"
+        ],
+        "complexTypeCount": 8,
+        "simpleTypeCount": 14,
+        "choiceCount": 2,
+        "sequenceCount": 6
+      }
+    },
+    {
+      "id": "pacs.009.001.08-swift.cbprplus.adv.03",
+      "label": "pacs.009.001.08 swift.cbprplus.adv.03",
+      "folder": "pacs.009.001.08-swift.cbprplus.adv.03",
+      "files": {
+        "definition": "specs/pacs.009.001.08-swift.cbprplus.adv.03/usa-definitions.xml",
+        "services": "specs/pacs.009.001.08-swift.cbprplus.adv.03/usa-services.xml",
+        "xsd": "specs/pacs.009.001.08-swift.cbprplus.adv.03/XSD/DOC/pacs.009.001.08-swift.cbprplus.adv.03.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.009.001.08",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.592Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.009.001.08-swift.cbprplus.adv.03.xsd-5.0.1",
+            "location": "pacs.009.001.08-swift.cbprplus.adv.03/XSD/DOC/pacs.009.001.08-swift.cbprplus.adv.03.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:pacs.009.001.08",
+        "rootElements": [
+          "Document",
+          "FICdtTrf"
+        ],
+        "complexTypeCount": 31,
+        "simpleTypeCount": 36,
+        "choiceCount": 9,
+        "sequenceCount": 21
+      }
+    },
+    {
+      "id": "pacs.009.001.08-swift.cbprplus.adv.03_BAH",
+      "label": "pacs.009.001.08 swift.cbprplus.adv.03_BAH",
+      "folder": "pacs.009.001.08-swift.cbprplus.adv.03_BAH",
+      "files": {
+        "definition": "specs/pacs.009.001.08-swift.cbprplus.adv.03_BAH/usa-definitions.xml",
+        "services": "specs/pacs.009.001.08-swift.cbprplus.adv.03_BAH/usa-services.xml",
+        "xsd": "specs/pacs.009.001.08-swift.cbprplus.adv.03_BAH/XSD/DOC/pacs.009.001.08-swift.cbprplus.adv.03_BAH.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.605Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.009.001.08-swift.cbprplus.adv.03_BAH.xsd-5.0.1",
+            "location": "pacs.009.001.08-swift.cbprplus.adv.03_BAH/XSD/DOC/pacs.009.001.08-swift.cbprplus.adv.03_BAH.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "rootElements": [
+          "AppHdr"
+        ],
+        "complexTypeCount": 8,
+        "simpleTypeCount": 14,
+        "choiceCount": 2,
+        "sequenceCount": 6
+      }
+    },
+    {
+      "id": "pacs.009.001.08-swift.cbprplus.cov.03",
+      "label": "pacs.009.001.08 swift.cbprplus.cov.03",
+      "folder": "pacs.009.001.08-swift.cbprplus.cov.03",
+      "files": {
+        "definition": "specs/pacs.009.001.08-swift.cbprplus.cov.03/usa-definitions.xml",
+        "services": "specs/pacs.009.001.08-swift.cbprplus.cov.03/usa-services.xml",
+        "xsd": "specs/pacs.009.001.08-swift.cbprplus.cov.03/XSD/DOC/pacs.009.001.08-swift.cbprplus.cov.03.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.009.001.08",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.614Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.009.001.08-swift.cbprplus.cov.03.xsd-5.0.1",
+            "location": "pacs.009.001.08-swift.cbprplus.cov.03/XSD/DOC/pacs.009.001.08-swift.cbprplus.cov.03.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:pacs.009.001.08",
+        "rootElements": [
+          "Document",
+          "FICdtTrf"
+        ],
+        "complexTypeCount": 94,
+        "simpleTypeCount": 52,
+        "choiceCount": 24,
+        "sequenceCount": 68
+      }
+    },
+    {
+      "id": "pacs.009.001.08-swift.cbprplus.cov.03_BAH",
+      "label": "pacs.009.001.08 swift.cbprplus.cov.03_BAH",
+      "folder": "pacs.009.001.08-swift.cbprplus.cov.03_BAH",
+      "files": {
+        "definition": "specs/pacs.009.001.08-swift.cbprplus.cov.03_BAH/usa-definitions.xml",
+        "services": "specs/pacs.009.001.08-swift.cbprplus.cov.03_BAH/usa-services.xml",
+        "xsd": "specs/pacs.009.001.08-swift.cbprplus.cov.03_BAH/XSD/DOC/pacs.009.001.08-swift.cbprplus.cov.03_BAH.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.632Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.009.001.08-swift.cbprplus.cov.03_BAH.xsd-5.0.1",
+            "location": "pacs.009.001.08-swift.cbprplus.cov.03_BAH/XSD/DOC/pacs.009.001.08-swift.cbprplus.cov.03_BAH.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "rootElements": [
+          "AppHdr"
+        ],
+        "complexTypeCount": 8,
+        "simpleTypeCount": 14,
+        "choiceCount": 2,
+        "sequenceCount": 6
+      }
+    },
+    {
+      "id": "pacs.010.001.03",
+      "label": "pacs.010.001.03",
+      "folder": "pacs.010.001.03",
+      "files": {
+        "definition": "specs/pacs.010.001.03/usa-definitions.xml",
+        "services": "specs/pacs.010.001.03/usa-services.xml",
+        "xsd": "specs/pacs.010.001.03/XSD/DOC/pacs.010.001.03.xsd"
+      },
+      "definition": {
+        "messageTypeId": "pacs.010.001",
+        "baseMessageDefinitionId": "pacs.010.001.03",
+        "name": "FinancialInstitutionDirectDebit",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.010.001.03",
+        "description": "Scope:\nThe FinancialInstitutionDirectDebit message is sent by an exchange or clearing house, or a financial institution, directly or through another agent, to the DebtorAgent. It is used to instruct the DebtorAgent to move funds from one or more debtor(s) account(s) to one or more creditor(s), where both debtor and creditor are financial institutions.\nUsage:\nThe FinancialInstitutionDirectDebit message is exchanged between agents and can contain one or more financial institution direct debit instruction(s) for one or more creditor(s). The FinancialInstitutionDirectDebit message can be used in domestic and cross-border scenarios."
+      },
+      "services": {
+        "releaseId": "pacs.010.001.03-1.0.7",
+        "version": "1.0.7",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-03-31T23:08:02.546Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.010.001.03.xsd-1.0.7",
+            "location": "pacs.010.001.03/XSD/DOC/pacs.010.001.03.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:pacs.010.001.03",
+        "rootElements": [
+          "Document",
+          "FIDrctDbt"
+        ],
+        "complexTypeCount": 35,
+        "simpleTypeCount": 37,
+        "choiceCount": 11,
+        "sequenceCount": 23
+      }
+    },
+    {
+      "id": "pacs.010.001.03-swift.cbprplus.03",
+      "label": "pacs.010.001.03 swift.cbprplus.03",
+      "folder": "pacs.010.001.03-swift.cbprplus.03",
+      "files": {
+        "definition": "specs/pacs.010.001.03-swift.cbprplus.03/usa-definitions.xml",
+        "services": "specs/pacs.010.001.03-swift.cbprplus.03/usa-services.xml",
+        "xsd": "specs/pacs.010.001.03-swift.cbprplus.03/XSD/DOC/pacs.010.001.03-swift.cbprplus.03.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.010.001.03",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.643Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.010.001.03-swift.cbprplus.03.xsd-5.0.1",
+            "location": "pacs.010.001.03-swift.cbprplus.03/XSD/DOC/pacs.010.001.03-swift.cbprplus.03.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:pacs.010.001.03",
+        "rootElements": [
+          "Document",
+          "FIDrctDbt"
+        ],
+        "complexTypeCount": 29,
+        "simpleTypeCount": 32,
+        "choiceCount": 9,
+        "sequenceCount": 19
+      }
+    },
+    {
+      "id": "pacs.010.001.03-swift.cbprplus.03_BAH",
+      "label": "pacs.010.001.03 swift.cbprplus.03_BAH",
+      "folder": "pacs.010.001.03-swift.cbprplus.03_BAH",
+      "files": {
+        "definition": "specs/pacs.010.001.03-swift.cbprplus.03_BAH/usa-definitions.xml",
+        "services": "specs/pacs.010.001.03-swift.cbprplus.03_BAH/usa-services.xml",
+        "xsd": "specs/pacs.010.001.03-swift.cbprplus.03_BAH/XSD/DOC/pacs.010.001.03-swift.cbprplus.03_BAH.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.655Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.010.001.03-swift.cbprplus.03_BAH.xsd-5.0.1",
+            "location": "pacs.010.001.03-swift.cbprplus.03_BAH/XSD/DOC/pacs.010.001.03-swift.cbprplus.03_BAH.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "rootElements": [
+          "AppHdr"
+        ],
+        "complexTypeCount": 13,
+        "simpleTypeCount": 14,
+        "choiceCount": 4,
+        "sequenceCount": 9
+      }
+    },
+    {
+      "id": "pacs.010.001.03-swift.cbprplus.col.02",
+      "label": "pacs.010.001.03 swift.cbprplus.col.02",
+      "folder": "pacs.010.001.03-swift.cbprplus.col.02",
+      "files": {
+        "definition": "specs/pacs.010.001.03-swift.cbprplus.col.02/usa-definitions.xml",
+        "services": "specs/pacs.010.001.03-swift.cbprplus.col.02/usa-services.xml",
+        "xsd": "specs/pacs.010.001.03-swift.cbprplus.col.02/XSD/DOC/pacs.010.001.03-swift.cbprplus.col.02.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:pacs.010.001.03",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.665Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.010.001.03-swift.cbprplus.col.02.xsd-5.0.1",
+            "location": "pacs.010.001.03-swift.cbprplus.col.02/XSD/DOC/pacs.010.001.03-swift.cbprplus.col.02.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:pacs.010.001.03",
+        "rootElements": [
+          "Document",
+          "FIDrctDbt"
+        ],
+        "complexTypeCount": 29,
+        "simpleTypeCount": 31,
+        "choiceCount": 9,
+        "sequenceCount": 19
+      }
+    },
+    {
+      "id": "pacs.010.001.03-swift.cbprplus.col.02_BAH",
+      "label": "pacs.010.001.03 swift.cbprplus.col.02_BAH",
+      "folder": "pacs.010.001.03-swift.cbprplus.col.02_BAH",
+      "files": {
+        "definition": "specs/pacs.010.001.03-swift.cbprplus.col.02_BAH/usa-definitions.xml",
+        "services": "specs/pacs.010.001.03-swift.cbprplus.col.02_BAH/usa-services.xml",
+        "xsd": "specs/pacs.010.001.03-swift.cbprplus.col.02_BAH/XSD/DOC/pacs.010.001.03-swift.cbprplus.col.02_BAH.xsd"
+      },
+      "definition": {
+        "messageTypeId": "",
+        "baseMessageDefinitionId": "",
+        "name": "",
+        "namespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "description": ""
+      },
+      "services": {
+        "releaseId": "swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1",
+        "version": "5.0.1",
+        "vendor": "SWIFT",
+        "releaseDate": "2025-06-04T14:16:38.677Z",
+        "apis": [
+          "Syntax Validation",
+          "Visualization",
+          "Retrieval"
+        ],
+        "artefacts": [
+          {
+            "id": "Enriched.pacs.010.001.03-swift.cbprplus.col.02_BAH.xsd-5.0.1",
+            "location": "pacs.010.001.03-swift.cbprplus.col.02_BAH/XSD/DOC/pacs.010.001.03-swift.cbprplus.col.02_BAH.xsd"
+          }
+        ]
+      },
+      "xsd": {
+        "targetNamespace": "urn:iso:std:iso:20022:tech:xsd:head.001.001.02",
+        "rootElements": [
+          "AppHdr"
+        ],
+        "complexTypeCount": 13,
+        "simpleTypeCount": 14,
+        "choiceCount": 4,
+        "sequenceCount": 9
+      }
+    }
+  ]
+}

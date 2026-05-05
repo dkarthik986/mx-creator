@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<services xmlns="urn:swift:com:swift:standards:usa:008">
+    <release-info id="swift.cbprplus.05-USA-Swift_CBPRPlus-SR2025-FUMX-5.0.1">
+        <name>Usage Guideline Message definitions for Cross-Border Payments and Reporting Plus (CBPR+) Standards Packages</name>
+        <description>This package contains the Cross-Border Payments and Reporting Plus (CBPR+) Standards Packages Usage Guideline definitions.</description>
+        <version>5.0.1</version>
+        <vendor>SWIFT</vendor>
+        <release-date>2025-06-04T14:16:38.558Z</release-date>
+    </release-info>
+    <standards-services>
+        <standards-service id="pacs.008.001.08-swift.cbprplus.stp.03_BAH-SyntaxValidation-5.0.1">
+            <name>BusinessApplicationHeaderV02 Syntax Validation</name>
+            <description>BusinessApplicationHeaderV02 Syntax Validation</description>
+            <api>Syntax Validation</api>
+            <api-version>1.0.0</api-version>
+            <supports-market-practice>
+                <market-practice refid="swift.cbprplus.05"/>
+            </supports-market-practice>
+            <supports-msg-def>
+                <msg-def part-name="document" refid="pacs.008.001.08-swift.cbprplus.stp.03_BAH"/>
+            </supports-msg-def>
+            <requires-artefact>
+                <artefact refid="Enriched.pacs.008.001.08-swift.cbprplus.stp.03_BAH.xsd-5.0.1"/>
+            </requires-artefact>
+        </standards-service>
+        <standards-service id="pacs.008.001.08-swift.cbprplus.stp.03_BAH-Visualization-5.0.1">
+            <name>BusinessApplicationHeaderV02 Visualization</name>
+            <description>BusinessApplicationHeaderV02 Visualization</description>
+            <api>Visualization</api>
+            <api-version>1.0.0</api-version>
+            <supports-market-practice>
+                <market-practice refid="swift.cbprplus.05"/>
+            </supports-market-practice>
+            <supports-msg-def>
+                <msg-def part-name="document" refid="pacs.008.001.08-swift.cbprplus.stp.03_BAH"/>
+            </supports-msg-def>
+            <requires-artefact>
+                <artefact refid="Enriched.pacs.008.001.08-swift.cbprplus.stp.03_BAH.xsd-5.0.1"/>
+            </requires-artefact>
+        </standards-service>
+        <standards-service id="pacs.008.001.08-swift.cbprplus.stp.03_BAH-Retrieval-5.0.1">
+            <name>BusinessApplicationHeaderV02 Retrieval</name>
+            <description>BusinessApplicationHeaderV02 Retrieval</description>
+            <api>Retrieval</api>
+            <api-version>1.0.0</api-version>
+            <supports-market-practice>
+                <market-practice refid="swift.cbprplus.05"/>
+            </supports-market-practice>
+            <supports-msg-def>
+                <msg-def part-name="document" refid="pacs.008.001.08-swift.cbprplus.stp.03_BAH"/>
+            </supports-msg-def>
+            <requires-artefact>
+                <artefact refid="Enriched.pacs.008.001.08-swift.cbprplus.stp.03_BAH.xsd-5.0.1"/>
+            </requires-artefact>
+        </standards-service>
+    </standards-services>
+    <artefacts>
+        <artefact id="Enriched.pacs.008.001.08-swift.cbprplus.stp.03_BAH.xsd-5.0.1">
+            <name>XSD Enriched.pacs.008.001.08-swift.cbprplus.stp.03_BAH.xsd</name>
+            <description>XSD Enriched.pacs.008.001.08-swift.cbprplus.stp.03_BAH.xsd</description>
+            <type>XSD_DOC</type>
+            <type-version>5.0.1</type-version>
+            <location>pacs.008.001.08-swift.cbprplus.stp.03_BAH/XSD/DOC/pacs.008.001.08-swift.cbprplus.stp.03_BAH.xsd</location>
+            <parameters>
+                <namespace>urn:iso:std:iso:20022:tech:xsd:head.001.001.02</namespace>
+            </parameters>
+        </artefact>
+    </artefacts>
+</services>
