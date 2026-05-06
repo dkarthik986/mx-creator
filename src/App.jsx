@@ -201,11 +201,11 @@ function buildApplicationHeaderXml(selectedSpec, formState) {
 }
 
 // ── Collapsible Card ──────────────────────────────────────────────────────────
-function Card({ title, subtitle, level = 3, badge, defaultOpen = true, children }) {
+function Card({ title, subtitle, level = 3, badge, defaultOpen = true, children, className = "" }) {
   const [open, setOpen] = useState(defaultOpen);
   const lvCls = level === 1 ? "card-lv1" : level === 2 ? "card-lv2" : "";
   return (
-    <div className={`card ${lvCls}`}>
+    <div className={`card ${lvCls} ${className}`.trim()}>
       <div className="card-header" onClick={() => setOpen((o) => !o)}>
         <h3>
           {title}
@@ -222,9 +222,9 @@ function Card({ title, subtitle, level = 3, badge, defaultOpen = true, children 
 }
 
 // ── Field Row ─────────────────────────────────────────────────────────────────
-function FieldRow({ kind, label, tag, badge, value, onChange, placeholder, readOnly = false, type = "text", options = null, fieldPath = "", fixedValue = null }) {
+function FieldRow({ kind, label, tag, badge, value, onChange, placeholder, readOnly = false, type = "text", options = null, fieldPath = "", fixedValue = null, className = "" }) {
   return (
-    <div className={`field-row ${kind}`}>
+    <div className={`field-row ${kind} ${className}`.trim()}>
       <div className="field-label">
         <span className="field-name">{label}</span>
         {tag ? <span className="field-path">{tag}</span> : null}
@@ -270,7 +270,7 @@ function ParticleFields({ schema, particle, path, formState, setFormState, depth
     const choiceKey = `${path}.__choice`;
     const selected = formState.choices[choiceKey] || options[0]?.name || "";
     return (
-      <Card title="Choice" subtitle={pathTag(path)} badge="Optional" level={Math.min(depth, 5)} defaultOpen={depth < 4}>
+      <Card title="Choice" subtitle={pathTag(path)} badge="Optional" level={Math.min(depth, 5)} defaultOpen={depth < 4} className={`tree-card tree-depth-${Math.min(depth, 5)}`}>
         <div className="choice-block">
           <label>Branch</label>
           <select
@@ -303,13 +303,13 @@ function ParticleFields({ schema, particle, path, formState, setFormState, depth
     const enums = ti?.enumerations?.length ? ti.enumerations : null;
     const setValue = (v) => setFormState((cur) => ({ ...cur, values: { ...cur.values, [fullPath]: v } }));
     return (
-      <FieldRow kind={kind} label={title} tag={tag} badge={badge} value={value} onChange={setValue}
+      <FieldRow kind={kind} label={title} tag={tag} badge={badge} className={`tree-row tree-depth-${Math.min(depth, 5)}`} value={value} onChange={setValue}
         type={inputType} options={enums} placeholder={ti?.doc || element.doc || ""} fieldPath={fullPath} />
     );
   }
 
   return (
-    <Card title={title} subtitle={pathTag(fullPath)} badge={badge} level={Math.min(depth, 5)} defaultOpen={depth < 4}>
+    <Card title={title} subtitle={pathTag(fullPath)} badge={badge} level={Math.min(depth, 5)} defaultOpen={depth < 4} className={`tree-card tree-depth-${Math.min(depth, 5)}`}>
       {ti.children?.map((child, i) => (
         <ParticleFields key={`${fullPath}.${i}`} schema={schema} particle={child} path={fullPath} formState={formState} setFormState={setFormState} depth={depth + 1} />
       ))}
@@ -347,30 +347,32 @@ function ApplicationHeaderPanel({ selectedSpec, formState, setFormState }) {
   const sv = (k, v) => setFormState((c) => ({ ...c, values: { ...c.values, [k]: v } }));
   const gv = (k) => formState.values[k] || "";
   return (
-    <div>
+    <div className="apphdr-shell">
       <div className="section-header">
         <h2>Application Header</h2>
         <span className="section-badge">ISO 20022</span>
       </div>
-      <Card title="From" subtitle="<Fr>" badge="Mandatory" level={1} defaultOpen>
-        <FieldRow kind="M" label="Sender BIC" tag="<Fr><OrgId><Id><OrgId><AnyBIC>" badge="Mandatory"
+      <div className="apphdr-stack">
+      <Card title="From" subtitle="<Fr>" badge="Mandatory" level={1} defaultOpen className="apphdr-card tree-card tree-depth-1">
+        <FieldRow kind="M" label="Sender BIC" tag="<Fr><OrgId><Id><OrgId><AnyBIC>" badge="Mandatory" className="apphdr-row"
           value={gv(`${base}.Fr.OrgId.Id.OrgId.AnyBIC`)} onChange={(v) => sv(`${base}.Fr.OrgId.Id.OrgId.AnyBIC`, v.toUpperCase())}
           fieldPath={`${base}.Fr.OrgId.Id.OrgId.AnyBIC`} />
       </Card>
-      <Card title="To" subtitle="<To>" badge="Mandatory" level={1} defaultOpen>
-        <FieldRow kind="M" label="Receiver BIC" tag="<To><OrgId><Id><OrgId><AnyBIC>" badge="Mandatory"
+      <Card title="To" subtitle="<To>" badge="Mandatory" level={1} defaultOpen className="apphdr-card tree-card tree-depth-1">
+        <FieldRow kind="M" label="Receiver BIC" tag="<To><OrgId><Id><OrgId><AnyBIC>" badge="Mandatory" className="apphdr-row"
           value={gv(`${base}.To.OrgId.Id.OrgId.AnyBIC`)} onChange={(v) => sv(`${base}.To.OrgId.Id.OrgId.AnyBIC`, v.toUpperCase())}
           fieldPath={`${base}.To.OrgId.Id.OrgId.AnyBIC`} />
       </Card>
-      <Card title="Message Identifiers" level={1} defaultOpen>
-        <FieldRow kind="M" label="Business Message ID" tag="<BizMsgIdr>" badge="Mandatory"
+      </div>
+      <Card title="Message Identifiers" level={1} defaultOpen className="apphdr-card apphdr-meta-card tree-card tree-depth-1">
+        <FieldRow kind="M" label="Business Message ID" tag="<BizMsgIdr>" badge="Mandatory" className="apphdr-row"
           value={gv(`${base}.BizMsgIdr`)} onChange={(v) => sv(`${base}.BizMsgIdr`, v)} fieldPath={`${base}.BizMsgIdr`} />
-        <FieldRow kind="F" label="Message Definition ID" tag="<MsgDefIdr>" badge="Fixed"
+        <FieldRow kind="F" label="Message Definition ID" tag="<MsgDefIdr>" badge="Fixed" className="apphdr-row"
           value={selectedSpec?.id || ""} onChange={() => {}} readOnly fieldPath={`${base}.MsgDefIdr`} />
-        <FieldRow kind="O" label="Business Service" tag="<BizSvc>" badge="Optional"
+        <FieldRow kind="O" label="Business Service" tag="<BizSvc>" badge="Optional" className="apphdr-row"
           value={gv(`${base}.BizSvc`)} onChange={(v) => sv(`${base}.BizSvc`, v)}
           placeholder={selectedSpec?.services?.apis?.join(", ") || ""} fieldPath={`${base}.BizSvc`} />
-        <FieldRow kind="M" label="Creation Date" tag="<CreDt>" badge="Mandatory" type="datetime-local"
+        <FieldRow kind="M" label="Creation Date" tag="<CreDt>" badge="Mandatory" type="datetime-local" className="apphdr-row"
           value={gv(`${base}.CreDt`)} onChange={(v) => sv(`${base}.CreDt`, v)} fieldPath={`${base}.CreDt`} />
       </Card>
     </div>
@@ -381,7 +383,7 @@ function ApplicationHeaderPanel({ selectedSpec, formState, setFormState }) {
 function BodyPanel({ selectedSpec, schema, formState, setFormState }) {
   const rootType = resolveType(schema, schema.root?.type);
   return (
-    <div>
+    <div className="body-workbench">
       <div className="section-header">
         <h2>{selectedSpec?.definition.name || "Document"}</h2>
         <span className="section-badge">&lt;{schema.root?.name || "Document"}&gt;</span>
@@ -474,7 +476,7 @@ function ValidationPanel({ xmlPreview, validationResult, onRunValidation }) {
 export default function App() {
   const [catalog, setCatalog] = useState(null);
   const [selectedSpecId, setSelectedSpecId] = useState("");
-  const [activeNav, setActiveNav] = useState("ph");
+  const [activeNav, setActiveNav] = useState("apphdr");
   const [activePreviewTab, setActivePreviewTab] = useState("full");
   const [previewWidth, setPreviewWidth] = useState(340);
   const [isResizingPreview, setIsResizingPreview] = useState(false);
@@ -617,7 +619,7 @@ export default function App() {
       <div className="shell">
         {/* Nav Rail */}
         <nav className="nav-rail">
-          {NAV.map((n) => (
+          {NAV.filter((n) => n.id !== "ph").map((n) => (
             <button key={n.id} className={`nav-item ${activeNav === n.id ? "on" : ""}`} onClick={() => setActiveNav(n.id)} title={n.title}>
               <span className="ni-icon">{n.icon}</span>
               <span className="ni-label">{n.label}</span>
@@ -631,7 +633,6 @@ export default function App() {
           <div className="form-area">
             {error ? <div className="vi er" style={{ marginBottom: 12 }}><span className="vi-icon">✕</span><div>{error}</div></div> : null}
 
-            {activeNav === "ph" && <ProductHeaderPanel selectedSpec={selectedSpec} formState={formState} setFormState={setFormState} />}
             {activeNav === "apphdr" && <ApplicationHeaderPanel selectedSpec={selectedSpec} formState={formState} setFormState={setFormState} />}
             {activeNav === "body" && detail.schema && <BodyPanel selectedSpec={selectedSpec} schema={detail.schema} formState={formState} setFormState={setFormState} />}
             {activeNav === "val" && <ValidationPanel xmlPreview={xmlPreview} validationResult={validationResult} onRunValidation={runValidation} />}
