@@ -24,6 +24,9 @@ function parseSimpleType(node) {
     totalDigits: null,
     fractionDigits: null,
     minInclusive: null,
+    maxInclusive: null,
+    minExclusive: null,
+    maxExclusive: null,
   };
 
   if (!restriction) {
@@ -50,6 +53,12 @@ function parseSimpleType(node) {
       simpleType.fractionDigits = Number(child.getAttribute("value"));
     } else if (tag === "minInclusive") {
       simpleType.minInclusive = child.getAttribute("value");
+    } else if (tag === "maxInclusive") {
+      simpleType.maxInclusive = child.getAttribute("value");
+    } else if (tag === "minExclusive") {
+      simpleType.minExclusive = child.getAttribute("value");
+    } else if (tag === "maxExclusive") {
+      simpleType.maxExclusive = child.getAttribute("value");
     }
   }
 

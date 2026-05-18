@@ -108,7 +108,7 @@ function buildChildren(schema, complexType, path, state, indent) {
   return complexType.children.map((child) => buildParticle(schema, child, path, state, indent)).join("");
 }
 
-export function buildXmlDocument(schema, state, spec) {
+export function buildXmlRoot(schema, state, namespace, includeDeclaration = true) {
   if (!schema?.root) {
     return "";
   }
@@ -118,11 +118,15 @@ export function buildXmlDocument(schema, state, spec) {
   const content = buildChildren(schema, typeInfo, root.name, state, "  ");
 
   return [
-    '<?xml version="1.0" encoding="UTF-8"?>',
-    `<${root.name} xmlns="${spec.definition.namespace || schema.namespace}">`,
+    includeDeclaration ? '<?xml version="1.0" encoding="UTF-8"?>' : "",
+    `<${root.name} xmlns="${namespace || schema.namespace}">`,
     content.trimEnd(),
     `</${root.name}>`,
   ]
     .filter(Boolean)
     .join("\n");
+}
+
+export function buildXmlDocument(schema, state, spec) {
+  return buildXmlRoot(schema, state, spec?.definition?.namespace || schema?.namespace, true);
 }

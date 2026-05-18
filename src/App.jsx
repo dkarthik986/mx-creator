@@ -1,21 +1,29 @@
 import { useEffect, useMemo, useState } from "react";
 import { loadSpecIndex, loadTextAsset } from "./lib/specLoader";
 import { parseXsdSchema, resolveType } from "./lib/xsdParser";
-import { buildXmlDocument } from "./lib/xmlBuilder";
+import { buildXmlDocument, buildXmlRoot } from "./lib/xmlBuilder";
+import {
+  buildFieldHelp,
+  countForElement,
+  hasValueInSubtree,
+  inferControl,
+  maxOccursValue,
+  toXmlPath,
+  validateParticleTree,
+} from "./lib/mxValidator";
 import nxdLogo from "./assets/nxd-logo.svg";
 import mxLabels from "../ampdb.mx-lable.json";
 
 const NAV = [
-  { id: "ph", icon: "⊞", label: "PH", title: "Product Header" },
-  { id: "apphdr", icon: "⊟", label: "App", title: "Application Header" },
-  { id: "body", icon: "☰", label: "Body", title: "Body" },
-  { id: "val", icon: "✓", label: "Val", title: "Validation" },
+  { id: "apphdr", title: "Application Header" },
+  { id: "body", title: "Body" },
+  { id: "val", title: "Validation" },
 ];
 
 const LABEL_MAP = new Map(mxLabels.map((entry) => [entry.tag, entry.label]));
 
-function labelize(v) {
-  return v.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/\./g, " ").trim();
+function labelize(value) {
+  return String(value).replace(/([a-z])([A-Z])/g, "$1 $2").replace(/\./g, " ").trim();
 }
 
 function displayLabel(tagOrPath) {
@@ -24,86 +32,15 @@ function displayLabel(tagOrPath) {
 }
 
 function pathTag(path) {
-  const clean = path.replace(/^Document\./, "");
-  return `<${clean.split(".").map((p) => p.replace(/\[\d+\]/, "")).join("><")}>`;
+  const clean = String(path).replace(/^(Document|AppHdr)\./, "");
+  return `<${clean.split(".").map((part) => part.replace(/\[\d+\]/g, "")).join("><")}>`;
 }
 
-function inferControl(ti) {
-  const n = ti?.name || ti?.base || "";
-  if (/dateTime/i.test(n)) return "datetime-local";
-  if (/date/i.test(n)) return "date";
-  if (/time/i.test(n)) return "time";
-  if (/amount|decimal|number|rate/i.test(n)) return "number";
-  return "text";
-}
-
-function summarizeConstraints(ti) {
-  if (!ti) return "";
-  const p = [];
-  if (ti.pattern) p.push(ti.pattern);
-  if (ti.maxLength != null) p.push(`max ${ti.maxLength}`);
-  if (ti.totalDigits != null) p.push(`${ti.totalDigits} digits`);
-  if (ti.fractionDigits != null) p.push(`${ti.fractionDigits} dec`);
-  return p.join(" · ");
-}
-
-function countForElement(path, element, counts) {
-  if (element.maxOccurs === 1) return 1;
-  if (counts[path] != null) return counts[path];
-  return Math.max(element.minOccurs || 0, 1);
-}
-
-function maxOccursValue(element) {
-  if (!element || element.maxOccurs == null || element.maxOccurs === 1) return 1;
-  if (element.maxOccurs === "unbounded") return Number.POSITIVE_INFINITY;
-  return Number(element.maxOccurs) || 1;
-}
-
-function validateSimpleValue(value, ti, label, path) {
-  const issues = [];
-  if (!ti || !value) return issues;
-  const text = String(value);
-  if (ti.maxLength != null && text.length > ti.maxLength) {
-    issues.push({ level: "error", label, path, message: `Length ${text.length} exceeds max ${ti.maxLength}.` });
-  }
-  if (ti.pattern) {
-    try {
-      if (!new RegExp(`^${ti.pattern}$`).test(text)) {
-        issues.push({ level: "error", label, path, message: `Doesn't match pattern ${ti.pattern}.` });
-      }
-    } catch {}
-  }
-  if (ti.totalDigits != null) {
-    const d = text.replace(/[^0-9]/g, "").length;
-    if (d > ti.totalDigits) {
-      issues.push({ level: "error", label, path, message: `Digits ${d} exceed max ${ti.totalDigits}.` });
-    }
-  }
-  if (ti.fractionDigits != null && text.includes(".")) {
-    const dec = text.split(".")[1]?.length || 0;
-    if (dec > ti.fractionDigits) {
-      issues.push({ level: "error", label, path, message: `Decimal places ${dec} exceed max ${ti.fractionDigits}.` });
-    }
-  }
-  return issues;
-}
-
-function hasValueInSubtree(values, path) {
-  return Object.entries(values).some(([k, v]) =>
-    v && (k === path || k.startsWith(`${path}.`) || k.startsWith(`${path}@`) || k.startsWith(`${path}[`))
-  );
-}
-
-function isChoiceParticleActive(particle, path, formState) {
-  return particle.children.filter((c) => c.kind === "element").some((o) => hasValueInSubtree(formState.values, `${path}.${o.name}`));
-}
-
-function collectVisibleFieldPaths() {
-  return new Set(Array.from(document.querySelectorAll("[data-field-path]")).map((n) => n.getAttribute("data-field-path")).filter(Boolean));
-}
-
-function xmlEscape(t) {
-  return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function xmlEscape(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 function parseXml(raw) {
@@ -111,202 +48,151 @@ function parseXml(raw) {
   return doc.querySelector("parsererror") ? null : doc;
 }
 
-function childElements(node) { return Array.from(node?.children || []); }
-function findFirstByLocalName(node, name) { return childElements(node).find((c) => c.localName === name) || null; }
-function findAllByLocalName(node, name) { return childElements(node).filter((c) => c.localName === name); }
-function findPathText(node, names) {
-  let cur = node;
-  for (const n of names) {
-    cur = findFirstByLocalName(cur, n);
-    if (!cur) return "";
-  }
-  return (cur.textContent || "").trim();
-}
-function findAppHdrNode(doc) {
-  const r = doc.documentElement;
-  if (!r) return null;
-  if (r.localName === "AppHdr") return r;
-  return r.getElementsByTagNameNS("*", "AppHdr")[0] || null;
-}
-function findDocumentNode(doc) {
-  const r = doc.documentElement;
-  if (!r) return null;
-  if (r.localName === "Document") return r;
-  return r.getElementsByTagNameNS("*", "Document")[0] || null;
+function childElements(node) {
+  return Array.from(node?.children || []);
 }
 
-function collectBodyStateFromXmlNode(schema, node, element, path, nextValues, nextCounts, nextChoices) {
-  const ti = element.inlineComplexType || element.inlineSimpleType || resolveType(schema, element.type);
-  if (!ti || ti.kind === "simple" || ti.kind === "builtin" || ti.model === "simpleContent") {
-    nextValues[path] = (node.textContent || "").trim();
-    if (ti?.model === "simpleContent") {
-      for (const a of Array.from(node.attributes || [])) nextValues[`${path}@${a.name}`] = a.value;
-    }
-    return;
-  }
-  if (!ti.children?.length) return;
-  for (const p of ti.children) collectParticleState(schema, node, p, path, nextValues, nextCounts, nextChoices);
+function findAllByLocalName(node, name) {
+  return childElements(node).filter((child) => child.localName === name);
+}
+
+function findRootNode(doc, rootName) {
+  const root = doc.documentElement;
+  if (!root) return null;
+  if (root.localName === rootName) return root;
+  return root.getElementsByTagNameNS("*", rootName)[0] || null;
 }
 
 function collectParticleState(schema, xmlParent, particle, path, nextValues, nextCounts, nextChoices) {
   if (!particle) return;
+
   if (particle.kind === "sequence") {
-    for (const c of particle.children) collectParticleState(schema, xmlParent, c, path, nextValues, nextCounts, nextChoices);
+    for (const child of particle.children || []) {
+      collectParticleState(schema, xmlParent, child, path, nextValues, nextCounts, nextChoices);
+    }
     return;
   }
+
   if (particle.kind === "choice") {
-    const opts = particle.children.filter((c) => c.kind === "element");
-    const sel = opts.find((o) => findAllByLocalName(xmlParent, o.name).length > 0);
-    if (!sel) return;
-    nextChoices[`${path}.__choice`] = sel.name;
-    collectParticleState(schema, xmlParent, sel, path, nextValues, nextCounts, nextChoices);
+    const options = (particle.children || []).filter((child) => child.kind === "element");
+    const selected = options.find((option) => findAllByLocalName(xmlParent, option.name).length > 0);
+    if (!selected) return;
+    nextChoices[`${path}.__choice`] = selected.name;
+    collectParticleState(schema, xmlParent, selected, path, nextValues, nextCounts, nextChoices);
     return;
   }
+
   if (particle.kind !== "element") return;
+
   const nodes = findAllByLocalName(xmlParent, particle.name);
   if (!nodes.length) return;
+
   const fullPath = `${path}.${particle.name}`;
-  if (particle.maxOccurs !== 1) nextCounts[fullPath] = nodes.length;
-  nodes.forEach((n, i) => {
-    const tp = particle.maxOccurs === 1 ? fullPath : `${fullPath}[${i}]`;
-    collectBodyStateFromXmlNode(schema, n, particle, tp, nextValues, nextCounts, nextChoices);
+  if (particle.maxOccurs !== 1) {
+    nextCounts[fullPath] = nodes.length;
+  }
+
+  const typeInfo = particle.inlineComplexType || particle.inlineSimpleType || resolveType(schema, particle.type);
+
+  nodes.forEach((node, index) => {
+    const resolvedPath = particle.maxOccurs === 1 ? fullPath : `${fullPath}[${index}]`;
+    if (!typeInfo || typeInfo.kind === "simple" || typeInfo.kind === "builtin" || typeInfo.model === "simpleContent") {
+      nextValues[resolvedPath] = (node.textContent || "").trim();
+      if (typeInfo?.model === "simpleContent") {
+        for (const attribute of Array.from(node.attributes || [])) {
+          nextValues[`${resolvedPath}@${attribute.name}`] = attribute.value;
+        }
+      }
+      return;
+    }
+
+    for (const child of typeInfo.children || []) {
+      collectParticleState(schema, node, child, resolvedPath, nextValues, nextCounts, nextChoices);
+    }
   });
 }
 
-function parseBodyXmlToState(raw, schema, current) {
+function parseSchemaXmlToState(raw, schema, current) {
   const doc = parseXml(raw);
-  if (!doc) return null;
-  const documentNode = findDocumentNode(doc);
-  if (!documentNode || !schema?.root) return null;
+  if (!doc || !schema?.root) return null;
+  const rootNode = findRootNode(doc, schema.root.name);
+  if (!rootNode) return null;
+
   const nextValues = { ...current.values };
-  const nextCounts = {};
-  const nextChoices = {};
-  const rootType = resolveType(schema, schema.root.type);
-  for (const p of rootType?.children || []) collectParticleState(schema, documentNode, p, schema.root.name, nextValues, nextCounts, nextChoices);
+  const nextCounts = { ...current.counts };
+  const nextChoices = { ...current.choices };
+  const rootType = schema.root.inlineComplexType || resolveType(schema, schema.root.type);
+
+  for (const particle of rootType?.children || []) {
+    collectParticleState(schema, rootNode, particle, schema.root.name, nextValues, nextCounts, nextChoices);
+  }
+
   return { ...current, values: nextValues, counts: nextCounts, choices: nextChoices };
 }
 
-function parseApplicationHeaderXmlToState(raw, current) {
-  const doc = parseXml(raw);
-  if (!doc) return null;
-  const appHdr = findAppHdrNode(doc);
-  if (!appHdr) return null;
-  return {
-    ...current,
-    values: {
-      ...current.values,
-      "Document.AppHdr.Fr.OrgId.Id.OrgId.AnyBIC": findPathText(appHdr, ["Fr", "OrgId", "Id", "OrgId", "AnyBIC"]),
-      "Document.AppHdr.To.OrgId.Id.OrgId.AnyBIC": findPathText(appHdr, ["To", "OrgId", "Id", "OrgId", "AnyBIC"]),
-      "Document.AppHdr.BizMsgIdr": findPathText(appHdr, ["BizMsgIdr"]),
-      "Document.AppHdr.MsgDefIdr": findPathText(appHdr, ["MsgDefIdr"]),
-      "Document.AppHdr.BizSvc": findPathText(appHdr, ["BizSvc"]),
-      "Document.AppHdr.CreDt": findPathText(appHdr, ["CreDt"]),
-    },
-  };
+function buildMxEnvelope(appHdrXml, documentXml) {
+  const appHdrBody = String(appHdrXml || "").replace(/^\s*<\?xml[^>]*>\s*/i, "").trim();
+  const documentBody = String(documentXml || "").replace(/^\s*<\?xml[^>]*>\s*/i, "").trim();
+  return ['<?xml version="1.0" encoding="UTF-8"?>', appHdrBody, documentBody].filter(Boolean).join("\n");
 }
 
-function buildApplicationHeaderXml(selectedSpec, formState) {
-  const get = (k) => formState.values[k] || "";
-  const tag = (indent, name, value) => `${indent}<${name}>${xmlEscape(value)}</${name}>`;
-  return [
-    '<AppHdr xmlns="urn:iso:std:iso:20022:tech:xsd:head.001.001.02">',
-    "  <Fr>",
-    "    <OrgId>",
-    "      <Id>",
-    "        <OrgId>",
-    tag("          ", "AnyBIC", get("Document.AppHdr.Fr.OrgId.Id.OrgId.AnyBIC")),
-    "        </OrgId>",
-    "      </Id>",
-    "    </OrgId>",
-    "  </Fr>",
-    "  <To>",
-    "    <OrgId>",
-    "      <Id>",
-    "        <OrgId>",
-    tag("          ", "AnyBIC", get("Document.AppHdr.To.OrgId.Id.OrgId.AnyBIC")),
-    "        </OrgId>",
-    "      </Id>",
-    "    </OrgId>",
-    "  </To>",
-    tag("  ", "BizMsgIdr", get("Document.AppHdr.BizMsgIdr")),
-    tag("  ", "MsgDefIdr", selectedSpec?.id || ""),
-    tag("  ", "BizSvc", get("Document.AppHdr.BizSvc")),
-    tag("  ", "CreDt", get("Document.AppHdr.CreDt")),
-    "</AppHdr>",
-  ].join("\n");
-}
-
-function Card({ title, subtitle, level = 3, badge, defaultOpen = true, children, className = "" }) {
-  const [open, setOpen] = useState(defaultOpen);
-  const lvCls = level === 1 ? "card-lv1" : level === 2 ? "card-lv2" : "";
+function findMatchingBahSpec(catalog, selectedSpec) {
+  if (!catalog?.specs || !selectedSpec) return null;
+  if (selectedSpec.id.endsWith("_BAH")) return selectedSpec;
   return (
-    <div className={`card ${lvCls} ${className}`.trim()}>
-      <div className="card-header" onClick={() => setOpen((o) => !o)}>
-        <h3>
-          {title}
-          {subtitle ? <span className="path-tag">{subtitle}</span> : null}
-        </h3>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          {badge ? <span className={`pill ${badge === "Mandatory" ? "pM" : badge === "Fixed" ? "pF" : "pO"}`}>{badge}</span> : null}
-          <span className={`card-chevron ${open ? "open" : ""}`}>▶</span>
-        </div>
-      </div>
-      <div className={`card-body ${open ? "" : "hidden"}`}>{children}</div>
-    </div>
+    catalog.specs.find((spec) => spec.id === `${selectedSpec.id}_BAH`) ||
+    catalog.specs.find((spec) => spec.id.startsWith(`${selectedSpec.id}-`) && spec.id.endsWith("_BAH")) ||
+    catalog.specs.find((spec) => spec.id.startsWith(selectedSpec.id.split("-")[0]) && spec.id.endsWith("_BAH")) ||
+    null
   );
 }
 
-function FieldRow({ kind, label, tag, badge, value, onChange, placeholder, readOnly = false, type = "text", options = null, fieldPath = "", fixedValue = null, className = "" }) {
-  const [showMeta, setShowMeta] = useState(false);
-  return (
-    <div className={`field-row ${kind} ${className}`.trim()}>
-      <div className="field-label">
-        <div className="field-name-row">
-          <span className="field-name">{label}</span>
-          {tag ? (
-            <button
-              type="button"
-              className={`field-info-btn ${showMeta ? "on" : ""}`}
-              onClick={() => setShowMeta((current) => !current)}
-              aria-label={`Show schema info for ${label}`}
-              title="Show tag and constraints"
-            >
-              i
-            </button>
-          ) : null}
-        </div>
-        {tag && showMeta ? <span className="field-path">{tag}</span> : null}
-        <div className="field-badges">
-          <span className={`pill ${kind === "M" ? "pM" : kind === "F" ? "pF" : "pO"}`}>{badge}</span>
-        </div>
-      </div>
-      <div className="field-input">
-        {fixedValue !== null ? (
-          <span className="fixlbl">{fixedValue}</span>
-        ) : options ? (
-          <select data-field-path={fieldPath} value={value || ""} onChange={(e) => onChange(e.target.value)}>
-            <option value="">-- Select --</option>
-            {options.map((o) => <option key={o.value} value={o.value}>{o.value}</option>)}
-          </select>
-        ) : (
-          <input
-            data-field-path={fieldPath}
-            type={type}
-            value={value || ""}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder={placeholder}
-            readOnly={readOnly}
-          />
-        )}
-      </div>
-    </div>
-  );
+function expandPathAncestors(path, setOpenSections) {
+  const parts = String(path).split(".");
+  let current = parts[0];
+  const next = {};
+  for (let index = 1; index < parts.length; index += 1) {
+    current = `${current}.${parts[index]}`;
+    next[current] = true;
+  }
+  setOpenSections((prev) => ({ ...prev, ...next }));
 }
 
-function SectionBlock({ title, children, level = 1, controls = null, className = "", defaultOpen = true, collapsible = true }) {
-  const [open, setOpen] = useState(defaultOpen);
+function buildErrorMap(issues, showAll, touchedFields) {
+  const map = {};
+  for (const issue of issues) {
+    if (issue.level !== "error") continue;
+    if (!showAll && !touchedFields[issue.fieldPath]) continue;
+    if (!map[issue.fieldPath]) {
+      map[issue.fieldPath] = issue;
+    }
+  }
+  return map;
+}
+
+function SectionBlock({
+  title,
+  children,
+  level = 1,
+  controls = null,
+  className = "",
+  defaultOpen = true,
+  collapsible = true,
+  sectionKey = "",
+  openSections,
+  setOpenSections,
+}) {
+  const [openLocal, setOpenLocal] = useState(defaultOpen);
+  const controlled = Boolean(sectionKey && openSections && setOpenSections);
+  const open = controlled ? (openSections[sectionKey] ?? defaultOpen) : openLocal;
+
   const toggle = () => {
-    if (collapsible) setOpen((current) => !current);
+    if (!collapsible) return;
+    if (controlled) {
+      setOpenSections((current) => ({ ...current, [sectionKey]: !open }));
+      return;
+    }
+    setOpenLocal((current) => !current);
   };
 
   return (
@@ -328,9 +214,7 @@ function SectionBlock({ title, children, level = 1, controls = null, className =
         <h3 className="simple-group-title">{title}</h3>
         <div className="simple-group-controls">
           {controls}
-          {collapsible ? (
-            <span className={`simple-group-chevron ${open ? "open" : ""}`} aria-hidden="true" />
-          ) : null}
+          {collapsible ? <span className={`simple-group-chevron ${open ? "open" : ""}`} aria-hidden="true" /> : null}
         </div>
       </div>
       {open ? <div className="simple-group-body">{children}</div> : null}
@@ -338,32 +222,152 @@ function SectionBlock({ title, children, level = 1, controls = null, className =
   );
 }
 
-function ParticleFields({ schema, particle, path, formState, setFormState, depth = 3 }) {
+function FieldRow({
+  kind,
+  label,
+  tag,
+  badge,
+  value,
+  onChange,
+  onBlur,
+  placeholder,
+  readOnly = false,
+  type = "text",
+  options = null,
+  fieldPath = "",
+  fixedValue = null,
+  className = "",
+  helpLines = [],
+  error = null,
+}) {
+  const [showHelp, setShowHelp] = useState(false);
+  return (
+    <div className={`field-row ${kind} ${error ? "has-error" : ""} ${className}`.trim()}>
+      <div className="field-label">
+        <div className="field-name-row">
+          <span className="field-name">{label}</span>
+          {(tag || helpLines.length) ? (
+            <button
+              type="button"
+              className={`field-info-btn ${showHelp ? "on" : ""}`}
+              onClick={() => setShowHelp((current) => !current)}
+              aria-label={`Show help for ${label}`}
+              title="Show field help"
+            >
+              ?
+            </button>
+          ) : null}
+        </div>
+        {showHelp ? (
+          <div className="field-help-panel">
+            {tag ? <span className="field-path">{tag}</span> : null}
+            {helpLines.map((line) => <span key={`${fieldPath}-${line}`} className="field-help-line">{line}</span>)}
+          </div>
+        ) : null}
+        <div className="field-badges">
+          <span className={`pill ${kind === "M" ? "pM" : kind === "F" ? "pF" : "pO"}`}>{badge}</span>
+        </div>
+      </div>
+      <div className="field-input">
+        {fixedValue !== null ? (
+          <span className="fixlbl">{fixedValue}</span>
+        ) : options ? (
+          <select data-field-path={fieldPath} value={value || ""} onChange={(event) => onChange(event.target.value)} onBlur={onBlur}>
+            <option value="">-- Select --</option>
+            {options.map((option) => <option key={option.value} value={option.value}>{option.label || option.value}</option>)}
+          </select>
+        ) : (
+          <input
+            data-field-path={fieldPath}
+            type={type}
+            value={value || ""}
+            onChange={(event) => onChange(event.target.value)}
+            onBlur={onBlur}
+            placeholder={placeholder}
+            readOnly={readOnly}
+          />
+        )}
+        {error ? <span className="field-error">{error.message}</span> : null}
+      </div>
+    </div>
+  );
+}
+
+function ParticleFields({
+  schema,
+  particle,
+  path,
+  formState,
+  setFormState,
+  depth = 1,
+  fieldErrors = {},
+  markFieldTouched = () => {},
+  openSections,
+  setOpenSections,
+}) {
   if (!particle) return null;
 
   if (particle.kind === "sequence") {
-    return particle.children.map((child, i) => (
-      <ParticleFields key={`${path}.seq.${i}`} schema={schema} particle={child} path={path} formState={formState} setFormState={setFormState} depth={depth} />
+    return particle.children.map((child, index) => (
+      <ParticleFields
+        key={`${path}.seq.${index}`}
+        schema={schema}
+        particle={child}
+        path={path}
+        formState={formState}
+        setFormState={setFormState}
+        depth={depth}
+        fieldErrors={fieldErrors}
+        markFieldTouched={markFieldTouched}
+        openSections={openSections}
+        setOpenSections={setOpenSections}
+      />
     ));
   }
 
   if (particle.kind === "choice") {
-    const options = particle.children.filter((c) => c.kind === "element");
+    const options = particle.children.filter((child) => child.kind === "element");
     const choiceKey = `${path}.__choice`;
     const selected = formState.choices[choiceKey] || options[0]?.name || "";
     return (
-      <SectionBlock title="Choose one option" level={Math.max(1, depth - 1)} className={`simple-depth-${Math.min(depth, 4)}`} defaultOpen={depth <= 2}>
+      <SectionBlock
+        title="Choose one option"
+        level={Math.max(1, depth - 1)}
+        className={`simple-depth-${Math.min(depth, 4)}`}
+        defaultOpen={depth <= 2}
+        sectionKey={choiceKey}
+        openSections={openSections}
+        setOpenSections={setOpenSections}
+      >
         <div className="choice-block">
           <label>Branch</label>
           <select
             value={selected}
-            onChange={(e) => setFormState((cur) => ({ ...cur, choices: { ...cur.choices, [choiceKey]: e.target.value } }))}
+            onChange={(event) => setFormState((current) => ({
+              ...current,
+              choices: {
+                ...current.choices,
+                [choiceKey]: event.target.value,
+              },
+            }))}
           >
-            {options.map((o) => <option key={o.name} value={o.name}>{o.name}</option>)}
+            {options.map((option) => <option key={option.name} value={option.name}>{displayLabel(option.name)}</option>)}
           </select>
         </div>
-        {options.filter((o) => o.name === selected).map((o) => (
-          <ParticleFields key={`${path}.${o.name}`} schema={schema} particle={o} path={path} formState={formState} setFormState={setFormState} depth={depth} />
+        {options.filter((option) => option.name === selected).map((option) => (
+          <ParticleFields
+            key={`${path}.${option.name}`}
+            schema={schema}
+            particle={option}
+            path={path}
+            formState={formState}
+            setFormState={setFormState}
+            depth={depth}
+            fieldErrors={fieldErrors}
+            markFieldTouched={markFieldTouched}
+            openSections={openSections}
+            setOpenSections={setOpenSections}
+          />
         ))}
       </SectionBlock>
     );
@@ -373,52 +377,58 @@ function ParticleFields({ schema, particle, path, formState, setFormState, depth
 
   const element = particle;
   const fullPath = `${path}.${element.name}`;
-  const ti = element.inlineComplexType || element.inlineSimpleType || resolveType(schema, element.type);
-  const badge = element.minOccurs > 0 ? "Mandatory" : "Optional";
-  const kind = element.minOccurs > 0 ? "M" : "O";
+  const typeInfo = element.inlineComplexType || element.inlineSimpleType || resolveType(schema, element.type);
   const title = displayLabel(element.name);
-  const tag = `${pathTag(fullPath)}${summarizeConstraints(ti) ? ` · ${summarizeConstraints(ti)}` : ""}`;
+  const required = element.minOccurs > 0;
+  const kind = required ? "M" : "O";
+  const badge = required ? "Mandatory" : "Optional";
+  const helpLines = buildFieldHelp({
+    label: title,
+    path: fullPath,
+    typeInfo,
+    required,
+    doc: typeInfo?.doc || element.doc || "",
+  });
   const repeatable = element.maxOccurs !== 1;
   const occurrenceCount = countForElement(fullPath, element, formState.counts);
   const minimumCount = Math.max(element.minOccurs || 0, 1);
-  const maxCount = maxOccursValue(element);
-  const minLabel = element.minOccurs || 0;
+  const maximumCount = maxOccursValue(element);
   const maxLabel = element.maxOccurs === "unbounded" ? "Unlimited" : `${element.maxOccurs || 1}`;
 
   const updateCount = (nextCount) => {
-    setFormState((cur) => ({
-      ...cur,
+    setFormState((current) => ({
+      ...current,
       counts: {
-        ...cur.counts,
+        ...current.counts,
         [fullPath]: nextCount,
       },
     }));
   };
 
   const addOccurrence = () => {
-    if (!repeatable || occurrenceCount >= maxCount) return;
+    if (!repeatable || occurrenceCount >= maximumCount) return;
     updateCount(occurrenceCount + 1);
   };
 
   const removeOccurrence = (index) => {
     if (!repeatable || occurrenceCount <= minimumCount) return;
-    setFormState((cur) => {
+    setFormState((current) => {
       const nextValues = {};
       const nextChoices = {};
       const removedPrefix = `${fullPath}[${index}]`;
 
-      Object.entries(cur.values).forEach(([key, value]) => {
+      Object.entries(current.values).forEach(([key, currentValue]) => {
         if (key === removedPrefix || key.startsWith(`${removedPrefix}.`) || key.startsWith(`${removedPrefix}@`) || key.startsWith(`${removedPrefix}[`)) {
           return;
         }
-        nextValues[key] = value;
+        nextValues[key] = currentValue;
       });
 
-      Object.entries(cur.choices).forEach(([key, value]) => {
+      Object.entries(current.choices).forEach(([key, currentValue]) => {
         if (key === `${removedPrefix}.__choice` || key.startsWith(`${removedPrefix}.`) || key.startsWith(`${removedPrefix}[`)) {
           return;
         }
-        nextChoices[key] = value;
+        nextChoices[key] = currentValue;
       });
 
       for (let from = index + 1; from < occurrenceCount; from += 1) {
@@ -443,11 +453,11 @@ function ParticleFields({ schema, particle, path, formState, setFormState, depth
       }
 
       return {
-        ...cur,
+        ...current,
         values: nextValues,
         choices: nextChoices,
         counts: {
-          ...cur.counts,
+          ...current.counts,
           [fullPath]: Math.max(minimumCount, occurrenceCount - 1),
         },
       };
@@ -456,13 +466,11 @@ function ParticleFields({ schema, particle, path, formState, setFormState, depth
 
   const repeatControls = (index) => {
     if (!repeatable) return null;
-    const canAdd = occurrenceCount < maxCount && index === occurrenceCount - 1;
+    const canAdd = occurrenceCount < maximumCount && index === occurrenceCount - 1;
     const canRemove = occurrenceCount > minimumCount;
     return (
       <div className="repeat-controls">
-        <span className="repeat-meta">
-          Count: {occurrenceCount}  MinOcc: {minLabel}  MaxOcc: {maxLabel}
-        </span>
+        <span className="repeat-meta">Count: {occurrenceCount}  MinOcc: {element.minOccurs || 0}  MaxOcc: {maxLabel}</span>
         <div className="repeat-actions">
           {canAdd ? <button type="button" className="rep-btn add" onClick={addOccurrence}>+</button> : null}
           {canRemove ? <button type="button" className="rep-btn remove" onClick={() => removeOccurrence(index)}>-</button> : null}
@@ -471,27 +479,39 @@ function ParticleFields({ schema, particle, path, formState, setFormState, depth
     );
   };
 
-  if (!ti || ti.kind === "simple" || ti.kind === "builtin" || ti.model === "simpleContent") {
-    const inputType = inferControl(ti);
-    const enums = ti?.enumerations?.length ? ti.enumerations : null;
+  if (!typeInfo || typeInfo.kind === "simple" || typeInfo.kind === "builtin" || typeInfo.model === "simpleContent") {
+    const inputType = inferControl(typeInfo);
+    const options = typeInfo?.enumerations?.length ? typeInfo.enumerations : null;
     return Array.from({ length: occurrenceCount }, (_, index) => {
       const fieldPath = repeatable ? `${fullPath}[${index}]` : fullPath;
       const value = formState.values[fieldPath] || "";
-      const setValue = (v) => setFormState((cur) => ({ ...cur, values: { ...cur.values, [fieldPath]: v } }));
       return (
         <div key={fieldPath} className="repeatable-block">
           <FieldRow
             kind={kind}
             label={title}
-            tag={tag}
+            tag={pathTag(fieldPath)}
             badge={badge}
-            className={`simple-field simple-depth-${Math.min(depth, 4)}`}
             value={value}
-            onChange={setValue}
+            onChange={(nextValue) => {
+              setFormState((current) => ({
+                ...current,
+                values: {
+                  ...current.values,
+                  [fieldPath]: nextValue,
+                },
+              }));
+              markFieldTouched(fieldPath, true);
+            }}
+            onBlur={() => markFieldTouched(fieldPath, true)}
+            placeholder={typeInfo?.doc || element.doc || ""}
+            readOnly={badge === "Fixed"}
             type={inputType}
-            options={enums}
-            placeholder={ti?.doc || element.doc || ""}
+            options={options}
             fieldPath={fieldPath}
+            className={`simple-field simple-depth-${Math.min(depth, 4)}`}
+            helpLines={helpLines}
+            error={fieldErrors[fieldPath] || null}
           />
           {repeatControls(index)}
         </div>
@@ -503,9 +523,29 @@ function ParticleFields({ schema, particle, path, formState, setFormState, depth
     const nodePath = repeatable ? `${fullPath}[${index}]` : fullPath;
     return (
       <div key={nodePath} className="repeatable-block">
-        <SectionBlock title={title} level={Math.max(1, depth - 1)} className={`simple-depth-${Math.min(depth, 4)}`} defaultOpen={depth <= 2}>
-          {ti.children?.map((child, i) => (
-            <ParticleFields key={`${nodePath}.${i}`} schema={schema} particle={child} path={nodePath} formState={formState} setFormState={setFormState} depth={depth + 1} />
+        <SectionBlock
+          title={title}
+          level={Math.max(1, depth)}
+          className={`simple-depth-${Math.min(depth, 4)}`}
+          defaultOpen={depth <= 2}
+          sectionKey={nodePath}
+          openSections={openSections}
+          setOpenSections={setOpenSections}
+        >
+          {(typeInfo.children || []).map((child, childIndex) => (
+            <ParticleFields
+              key={`${nodePath}.${childIndex}`}
+              schema={schema}
+              particle={child}
+              path={nodePath}
+              formState={formState}
+              setFormState={setFormState}
+              depth={depth + 1}
+              fieldErrors={fieldErrors}
+              markFieldTouched={markFieldTouched}
+              openSections={openSections}
+              setOpenSections={setOpenSections}
+            />
           ))}
         </SectionBlock>
         {repeatControls(index)}
@@ -516,151 +556,126 @@ function ParticleFields({ schema, particle, path, formState, setFormState, depth
 
 function collectTopLevelSections(particles) {
   const sections = [];
-  const walk = (items) => {
+  const visit = (items) => {
     for (const item of items || []) {
       if (!item) continue;
       if (item.kind === "element") {
         sections.push(item);
       } else if (item.kind === "sequence") {
-        walk(item.children);
+        visit(item.children);
       } else if (item.kind === "choice") {
         sections.push(item);
       }
     }
   };
-  walk(particles);
+  visit(particles);
   return sections;
 }
 
-function sectionMetaForParticle(basePath, particle) {
-  if (particle?.kind === "element") {
-    return {
-      key: `${basePath}.${particle.name}`,
-      label: displayLabel(particle.name),
-      path: `${basePath}.${particle.name}`,
-      required: particle.minOccurs > 0,
-    };
-  }
+function partitionAppHdrSections(schema) {
+  const rootType = schema?.root?.inlineComplexType || resolveType(schema, schema?.root?.type);
+  const sections = collectTopLevelSections(rootType?.children || []);
   return {
-    key: `${basePath}.__choice__${particle?.children?.map((child) => child.name || child.kind).join("_") || "choice"}`,
-    label: "Choice Group",
-    path: basePath,
-    required: particle?.minOccurs > 0,
+    sender: sections.filter((particle) => particle.kind === "element" && particle.name === "Fr"),
+    receiver: sections.filter((particle) => particle.kind === "element" && particle.name === "To"),
+    message: sections.filter((particle) => !(particle.kind === "element" && (particle.name === "Fr" || particle.name === "To"))),
   };
 }
 
-function expandImmediateParticles(items) {
-  const expanded = [];
-  for (const item of items || []) {
-    if (!item) continue;
-    if (item.kind === "sequence") expanded.push(...expandImmediateParticles(item.children));
-    else expanded.push(item);
-  }
-  return expanded;
-}
-
-function classifyParticleChildren(schema, particle) {
-  if (!particle || particle.kind !== "element") return { simpleFields: [], groupedChildren: [] };
-  const ti = particle.inlineComplexType || particle.inlineSimpleType || resolveType(schema, particle.type);
-  if (!ti || !ti.children?.length) return { simpleFields: [], groupedChildren: [] };
-
-  const directChildren = expandImmediateParticles(ti.children);
-  const simpleFields = [];
-  const groupedChildren = [];
-
-  for (const child of directChildren) {
-    if (child.kind === "choice") {
-      groupedChildren.push(child);
-      continue;
-    }
-    if (child.kind !== "element") continue;
-    const childType = child.inlineComplexType || child.inlineSimpleType || resolveType(schema, child.type);
-    if (!childType || childType.kind === "simple" || childType.kind === "builtin" || childType.model === "simpleContent") {
-      simpleFields.push(child);
-    } else {
-      groupedChildren.push(child);
-    }
+function ApplicationHeaderPanel({ schema, formState, setFormState, fieldErrors, markFieldTouched, openSections, setOpenSections }) {
+  if (!schema?.root) {
+    return <div className="notice">Application Header schema is not available for this MX type.</div>;
   }
 
-  return { simpleFields, groupedChildren };
-}
+  const sections = partitionAppHdrSections(schema);
 
-function ApplicationHeaderPanel({ selectedSpec, formState, setFormState }) {
-  const base = "Document.AppHdr";
-  const sv = (k, v) => setFormState((c) => ({ ...c, values: { ...c.values, [k]: v } }));
-  const gv = (k) => formState.values[k] || "";
-  const [activeSection, setActiveSection] = useState("routing");
   return (
     <div className="apphdr-shell">
       <div className="section-header">
         <h2>Application Header</h2>
         <span className="section-badge">ISO 20022</span>
       </div>
-      <div className="simple-section-nav">
-        <button type="button" className={`simple-section-btn ${activeSection === "routing" ? "on" : ""}`} onClick={() => setActiveSection("routing")}>Routing</button>
-        <button type="button" className={`simple-section-btn ${activeSection === "message" ? "on" : ""}`} onClick={() => setActiveSection("message")}>Message Details</button>
+      <div className="simple-panel">
+        <SectionBlock title="Sender" level={1} defaultOpen sectionKey="AppHdr.Fr" openSections={openSections} setOpenSections={setOpenSections}>
+          {sections.sender.map((particle, index) => (
+            <ParticleFields
+              key={`apphdr-sender-${index}`}
+              schema={schema}
+              particle={particle}
+              path={schema.root.name}
+              formState={formState}
+              setFormState={setFormState}
+              depth={1}
+              fieldErrors={fieldErrors}
+              markFieldTouched={markFieldTouched}
+              openSections={openSections}
+              setOpenSections={setOpenSections}
+            />
+          ))}
+        </SectionBlock>
+        <SectionBlock title="Receiver" level={1} defaultOpen sectionKey="AppHdr.To" openSections={openSections} setOpenSections={setOpenSections}>
+          {sections.receiver.map((particle, index) => (
+            <ParticleFields
+              key={`apphdr-receiver-${index}`}
+              schema={schema}
+              particle={particle}
+              path={schema.root.name}
+              formState={formState}
+              setFormState={setFormState}
+              depth={1}
+              fieldErrors={fieldErrors}
+              markFieldTouched={markFieldTouched}
+              openSections={openSections}
+              setOpenSections={setOpenSections}
+            />
+          ))}
+        </SectionBlock>
+        <SectionBlock title="Message Details" level={1} defaultOpen sectionKey="AppHdr.MessageDetails" openSections={openSections} setOpenSections={setOpenSections}>
+          {sections.message.map((particle, index) => (
+            <ParticleFields
+              key={`apphdr-message-${index}`}
+              schema={schema}
+              particle={particle}
+              path={schema.root.name}
+              formState={formState}
+              setFormState={setFormState}
+              depth={1}
+              fieldErrors={fieldErrors}
+              markFieldTouched={markFieldTouched}
+              openSections={openSections}
+              setOpenSections={setOpenSections}
+            />
+          ))}
+        </SectionBlock>
       </div>
-      {activeSection === "routing" ? (
-        <div className="apphdr-stack simple-panel">
-          <SectionBlock title="Sender Institution" level={1} className="apphdr-card" defaultOpen>
-            <FieldRow
-              kind="M"
-              label={displayLabel("AnyBIC")}
-              tag="<Fr><OrgId><Id><OrgId><AnyBIC>"
-              badge="Mandatory"
-              className="apphdr-row"
-              value={gv(`${base}.Fr.OrgId.Id.OrgId.AnyBIC`)}
-              onChange={(v) => sv(`${base}.Fr.OrgId.Id.OrgId.AnyBIC`, v.toUpperCase())}
-              fieldPath={`${base}.Fr.OrgId.Id.OrgId.AnyBIC`}
-            />
-          </SectionBlock>
-          <SectionBlock title="Receiver Institution" level={1} className="apphdr-card" defaultOpen>
-            <FieldRow
-              kind="M"
-              label={displayLabel("AnyBIC")}
-              tag="<To><OrgId><Id><OrgId><AnyBIC>"
-              badge="Mandatory"
-              className="apphdr-row"
-              value={gv(`${base}.To.OrgId.Id.OrgId.AnyBIC`)}
-              onChange={(v) => sv(`${base}.To.OrgId.Id.OrgId.AnyBIC`, v.toUpperCase())}
-              fieldPath={`${base}.To.OrgId.Id.OrgId.AnyBIC`}
-            />
-          </SectionBlock>
-        </div>
-      ) : (
-        <div className="simple-panel">
-          <SectionBlock title="Message Identity" level={1} className="apphdr-card apphdr-meta-card" defaultOpen>
-            <FieldRow kind="M" label={displayLabel("BizMsgIdr")} tag="<BizMsgIdr>" badge="Mandatory" className="apphdr-row" value={gv(`${base}.BizMsgIdr`)} onChange={(v) => sv(`${base}.BizMsgIdr`, v)} fieldPath={`${base}.BizMsgIdr`} />
-            <FieldRow kind="F" label={displayLabel("MsgDefIdr")} tag="<MsgDefIdr>" badge="Fixed" className="apphdr-row" value={selectedSpec?.id || ""} onChange={() => {}} readOnly fieldPath={`${base}.MsgDefIdr`} />
-            <FieldRow kind="O" label={displayLabel("BizSvc")} tag="<BizSvc>" badge="Optional" className="apphdr-row" value={gv(`${base}.BizSvc`)} onChange={(v) => sv(`${base}.BizSvc`, v)} placeholder={selectedSpec?.services?.apis?.join(", ") || ""} fieldPath={`${base}.BizSvc`} />
-            <FieldRow kind="M" label={displayLabel("CreDt")} tag="<CreDt>" badge="Mandatory" type="datetime-local" className="apphdr-row" value={gv(`${base}.CreDt`)} onChange={(v) => sv(`${base}.CreDt`, v)} fieldPath={`${base}.CreDt`} />
-          </SectionBlock>
-        </div>
-      )}
     </div>
   );
 }
 
-function BodyPanel({ selectedSpec, schema, formState, setFormState }) {
-  const rootType = resolveType(schema, schema.root?.type);
+function BodyPanel({ selectedSpec, schema, formState, setFormState, fieldErrors, markFieldTouched, openSections, setOpenSections }) {
+  const rootType = schema?.root?.inlineComplexType || resolveType(schema, schema?.root?.type);
   const sections = useMemo(() => collectTopLevelSections(rootType?.children || []), [rootType]);
 
   return (
     <div className="body-workbench">
       <div className="section-header">
-        <h2>{selectedSpec?.definition.name || "Document"}</h2>
-        <span className="section-badge">&lt;{schema.root?.name || "Document"}&gt;</span>
+        <h2>{selectedSpec?.definition?.name || "Document"}</h2>
+        <span className="section-badge">&lt;{schema?.root?.name || "Document"}&gt;</span>
       </div>
       <div className="simple-panel">
         {sections.map((section, index) => (
           <ParticleFields
-            key={sectionMetaForParticle(schema.root?.name || "Document", section).key || `${schema.root?.name || "Document"}-${index}`}
+            key={`body-section-${index}`}
             schema={schema}
             particle={section}
-            path={schema.root?.name || "Document"}
+            path={schema.root.name}
             formState={formState}
             setFormState={setFormState}
             depth={1}
+            fieldErrors={fieldErrors}
+            markFieldTouched={markFieldTouched}
+            openSections={openSections}
+            setOpenSections={setOpenSections}
           />
         ))}
       </div>
@@ -668,93 +683,71 @@ function BodyPanel({ selectedSpec, schema, formState, setFormState }) {
   );
 }
 
-function collectValidationIssuesFromParticle(schema, particle, path, formState, issues, visiblePaths) {
-  if (!particle) return;
-  if (particle.kind === "sequence") {
-    for (const c of particle.children) collectValidationIssuesFromParticle(schema, c, path, formState, issues, visiblePaths);
-    return;
-  }
-  if (particle.kind === "choice") {
-    const options = particle.children.filter((c) => c.kind === "element");
-    const choiceKey = `${path}.__choice`;
-    const activeChoice = options.find((o) => hasValueInSubtree(formState.values, `${path}.${o.name}`));
-    const selected = formState.choices[choiceKey] || activeChoice?.name || options[0]?.name;
-    const chosen = options.find((o) => o.name === selected);
-    if (!isChoiceParticleActive(particle, path, formState) && !(particle.minOccurs > 0)) return;
-    if (chosen) collectValidationIssuesFromParticle(schema, chosen, path, formState, issues, visiblePaths);
-    return;
-  }
-  if (particle.kind !== "element") return;
-  const element = particle;
-  const fullPath = `${path}.${element.name}`;
-  const ti = element.inlineComplexType || element.inlineSimpleType || resolveType(schema, element.type);
-  const repeatable = element.maxOccurs !== 1;
-  const occurrenceCount = countForElement(fullPath, element, formState.counts);
-  const label = displayLabel(element.name);
+function ValidationPanel({
+  validationResult,
+  activeErrorIndex,
+  setActiveErrorIndex,
+  onRunValidation,
+  onJumpToError,
+}) {
+  const { hasRun = false, errors = [], warnings = [], filled = 0 } = validationResult;
+  const currentError = errors[activeErrorIndex] || null;
+  const width = hasRun ? (errors.length ? Math.max(8, 100 - errors.length * 8) : Math.min(100, 20 + filled * 4)) : 0;
 
-  for (let index = 0; index < occurrenceCount; index += 1) {
-    const resolvedPath = repeatable ? `${fullPath}[${index}]` : fullPath;
-    const isVisible = visiblePaths ? visiblePaths.has(resolvedPath) : true;
-
-    if (!ti || ti.kind === "simple" || ti.kind === "builtin" || ti.model === "simpleContent") {
-      if (!isVisible) continue;
-      const value = formState.values[resolvedPath];
-      if (element.minOccurs > 0 && !value) {
-        issues.push({ level: "error", label, path: resolvedPath, message: "Mandatory value is missing." });
-        continue;
-      }
-      issues.push(...validateSimpleValue(value, ti, label, resolvedPath));
-      continue;
-    }
-
-    if (!hasValueInSubtree(formState.values, resolvedPath) && !(element.minOccurs > 0)) continue;
-    for (const child of ti.children || []) {
-      collectValidationIssuesFromParticle(schema, child, resolvedPath, formState, issues, visiblePaths);
-    }
-  }
-}
-
-function ValidationPanel({ xmlPreview, validationResult, onRunValidation }) {
-  const { filled = 0, errors = [], warnings = [], hasRun = false } = validationResult;
-  const ok = hasRun && errors.length === 0 && filled > 0 ? 1 : 0;
-  const width = hasRun ? (errors.length ? Math.max(8, 100 - errors.length * 8) : Math.min(100, filled * 4)) : 0;
   return (
     <div>
       <div className="section-header">
-        <h2>Validation</h2>
-        {!hasRun ? <button className="btn btn-pri" onClick={onRunValidation} style={{ marginLeft: "auto", fontSize: 11 }}>Run Validation</button> : null}
+        <h2>Validation Report</h2>
+        <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 8 }}>
+          {errors.length ? (
+            <div className="error-nav">
+              <button className="btn btn-ghost" onClick={() => setActiveErrorIndex((current) => Math.max(0, current - 1))}>Prev</button>
+              <span className="error-nav-label">E {activeErrorIndex + 1}/{errors.length}</span>
+              <button className="btn btn-ghost" onClick={() => setActiveErrorIndex((current) => Math.min(errors.length - 1, current + 1))}>Next</button>
+            </div>
+          ) : null}
+          <button className="btn btn-pri" onClick={onRunValidation}>{hasRun ? "Re-run Validation" : "Run Validation"}</button>
+        </div>
       </div>
+
       <div className="card" style={{ overflow: "visible" }}>
         <div className="val-stats">
-          <div className="vstat"><div className={`vsn ${ok ? "ok" : ""}`}>{ok}</div><div className="vsl">Ready</div></div>
+          <div className="vstat"><div className={`vsn ${errors.length === 0 && hasRun ? "ok" : ""}`}>{errors.length === 0 && hasRun ? 1 : 0}</div><div className="vsl">Ready</div></div>
           <div className="vstat"><div className="vsn er">{errors.length}</div><div className="vsl">Errors</div></div>
           <div className="vstat"><div className="vsn wn">{warnings.length}</div><div className="vsl">Warnings</div></div>
           <div className="vstat"><div className="vsn">{filled}</div><div className="vsl">Filled</div></div>
         </div>
         <div className="vpbar"><div className="vpfill" style={{ width: `${width}%` }} /></div>
         <div className="val-list">
-          {!hasRun && <div className="vi wn"><span className="vi-icon">⚠</span><div>Click Run Validation to check mandatory fields and XSD constraints.</div></div>}
-          {hasRun && filled > 0 && errors.length === 0 && <div className="vi ok"><span className="vi-icon">✓</span><div>Validation passed for the active inputs.</div></div>}
-          {hasRun && filled === 0 && <div className="vi wn"><span className="vi-icon">⚠</span><div>No values were filled before validation.</div></div>}
-          {errors.map((issue, i) => (
-            <div className="vi er" key={`er-${i}`}>
-              <span className="vi-icon">✕</span>
-              <div><strong>{issue.label}</strong> — <code style={{ fontSize: 10 }}>{issue.path}</code>: {issue.message}</div>
+          {!hasRun ? <div className="vi wn"><span className="vi-icon">!</span><div>Click Run Validation to check the Header and Body against XSD rules.</div></div> : null}
+          {hasRun && !errors.length ? <div className="vi ok"><span className="vi-icon">OK</span><div>Validation passed for the active Header and Body form values.</div></div> : null}
+          {currentError ? (
+            <div className="vi er current">
+              <span className="vi-icon">E</span>
+              <div>
+                <strong>{currentError.label}</strong> - <code style={{ fontSize: 10 }}>{currentError.path}</code>: {currentError.message}
+              </div>
             </div>
+          ) : null}
+          {errors.map((issue, index) => (
+            <button
+              type="button"
+              key={`${issue.path}-${index}`}
+              className={`val-row ${index === activeErrorIndex ? "active" : ""}`}
+              onClick={() => {
+                setActiveErrorIndex(index);
+                onJumpToError(issue);
+              }}
+            >
+              <span className="val-row-type">{issue.severity}</span>
+              <span className="val-row-tab">{issue.tab}</span>
+              <span className="val-row-label">{issue.label}</span>
+              <span className="val-row-path">{issue.path}</span>
+              <span className="val-row-msg">{issue.message}</span>
+              <span className="val-row-value">{issue.value == null ? "" : String(issue.value)}</span>
+            </button>
           ))}
-          {warnings.map((issue, i) => (
-            <div className="vi wn" key={`wn-${i}`}>
-              <span className="vi-icon">⚠</span>
-              <div><strong>{issue.label}</strong> — <code style={{ fontSize: 10 }}>{issue.path}</code>: {issue.message}</div>
-            </div>
-          ))}
-          {hasRun && !xmlPreview && <div className="vi er"><span className="vi-icon">✕</span><div>No XML output available yet.</div></div>}
         </div>
-        {hasRun && (
-          <div style={{ padding: "0 14px 12px", display: "flex", justifyContent: "flex-end" }}>
-            <button className="btn btn-pri" onClick={onRunValidation} style={{ fontSize: 11 }}>Re-run Validation</button>
-          </div>
-        )}
       </div>
     </div>
   );
@@ -765,115 +758,218 @@ export default function App() {
   const [selectedSpecId, setSelectedSpecId] = useState("");
   const [activeNav, setActiveNav] = useState("apphdr");
   const [viewMode, setViewMode] = useState("interactive");
-  const [detail, setDetail] = useState({ schema: null });
+  const [detail, setDetail] = useState({ bodySchema: null, bahSchema: null });
   const [formState, setFormState] = useState({ values: {}, counts: {}, choices: {} });
+  const [openSections, setOpenSections] = useState({});
+  const [touchedFields, setTouchedFields] = useState({});
+  const [validationResult, setValidationResult] = useState({ hasRun: false, filled: 0, errors: [], warnings: [] });
+  const [activeErrorIndex, setActiveErrorIndex] = useState(0);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [bodyRawText, setBodyRawText] = useState("");
   const [appRawText, setAppRawText] = useState("");
   const [bodyRawStatus, setBodyRawStatus] = useState("Fill the form to generate XML");
   const [appRawStatus, setAppRawStatus] = useState("Fill the application header to generate XML");
-  const [validationResult, setValidationResult] = useState({ hasRun: false, filled: 0, errors: [], warnings: [] });
 
   useEffect(() => {
-    loadSpecIndex().then((data) => {
-      setCatalog(data);
-      setSelectedSpecId(data.specs[0]?.id || "");
-    }).catch((e) => setError(e.message));
+    loadSpecIndex()
+      .then((data) => {
+        setCatalog(data);
+        const firstMessage = data.specs.find((spec) => !spec.id.endsWith("_BAH")) || data.specs[0] || null;
+        setSelectedSpecId(firstMessage?.id || "");
+      })
+      .catch((loadError) => setError(loadError.message));
   }, []);
 
-  const selectedSpec = useMemo(() => catalog?.specs.find((s) => s.id === selectedSpecId) || null, [catalog, selectedSpecId]);
+  const selectedSpec = useMemo(() => catalog?.specs.find((spec) => spec.id === selectedSpecId) || null, [catalog, selectedSpecId]);
+  const bahSpec = useMemo(() => findMatchingBahSpec(catalog, selectedSpec), [catalog, selectedSpec]);
 
   useEffect(() => {
     if (!selectedSpec) return;
-    Promise.all([loadTextAsset(selectedSpec.files.definition), loadTextAsset(selectedSpec.files.services), loadTextAsset(selectedSpec.files.xsd)])
-      .then(([defText, svcText, xsdText]) => {
-        setDetail({ definitionText: defText, servicesText: svcText, xsdText, schema: parseXsdSchema(xsdText) });
-        setFormState((c) => ({
-          ...c,
+
+    const files = [selectedSpec.files.definition, selectedSpec.files.services, selectedSpec.files.xsd];
+    const bahFiles = bahSpec ? [bahSpec.files.definition, bahSpec.files.services, bahSpec.files.xsd] : [];
+
+    Promise.all([...files, ...bahFiles].map((file) => loadTextAsset(file)))
+      .then((loaded) => {
+        const [definitionText, servicesText, xsdText, bahDefinitionText, bahServicesText, bahXsdText] = loaded;
+        const bodySchema = parseXsdSchema(xsdText);
+        const headerSchema = bahXsdText ? parseXsdSchema(bahXsdText) : null;
+
+        setDetail({
+          definitionText,
+          servicesText,
+          xsdText,
+          bodySchema,
+          bahDefinitionText: bahDefinitionText || "",
+          bahServicesText: bahServicesText || "",
+          bahXsdText: bahXsdText || "",
+          bahSchema: headerSchema,
+          selectedSpec,
+          bahSpec,
+        });
+
+        setFormState({
           values: {
-            "Document.AppHdr.MsgDefIdr": selectedSpec.id,
-            "meta.senderBic": c.values["meta.senderBic"] || "",
-            "meta.receiverBic": c.values["meta.receiverBic"] || "",
+            ...(headerSchema?.root?.name ? { [`${headerSchema.root.name}.MsgDefIdr`]: selectedSpec.id } : {}),
           },
           counts: {},
           choices: {},
-        }));
+        });
+        setTouchedFields({});
+        setOpenSections({});
+        setValidationResult({ hasRun: false, filled: 0, errors: [], warnings: [] });
+        setActiveErrorIndex(0);
       })
-      .catch((e) => setError(e.message));
-  }, [selectedSpec]);
+      .catch((loadError) => setError(loadError.message));
+  }, [selectedSpec, bahSpec]);
 
-  const xmlPreview = useMemo(() => (!selectedSpec || !detail.schema ? "" : buildXmlDocument(detail.schema, formState, selectedSpec)), [detail.schema, formState, selectedSpec]);
-  const applicationHeaderXml = useMemo(() => buildApplicationHeaderXml(selectedSpec, formState), [selectedSpec, formState]);
+  const appHeaderXml = useMemo(() => {
+    if (!detail.bahSchema) return "";
+    return buildXmlRoot(detail.bahSchema, formState, bahSpec?.definition?.namespace || detail.bahSchema.namespace, true);
+  }, [detail.bahSchema, formState, bahSpec]);
+
+  const bodyXml = useMemo(() => {
+    if (!detail.bodySchema || !selectedSpec) return "";
+    return buildXmlDocument(detail.bodySchema, formState, selectedSpec);
+  }, [detail.bodySchema, formState, selectedSpec]);
+
+  const mxEnvelopeXml = useMemo(() => buildMxEnvelope(appHeaderXml, bodyXml), [appHeaderXml, bodyXml]);
 
   useEffect(() => {
-    setBodyRawText(xmlPreview);
-    setBodyRawStatus(xmlPreview ? "Generated from form state" : "Fill the form to generate XML");
-  }, [xmlPreview]);
+    setAppRawText(appHeaderXml);
+    setAppRawStatus(appHeaderXml ? "Generated from Application Header form" : "Fill the application header to generate XML");
+  }, [appHeaderXml]);
 
   useEffect(() => {
-    setAppRawText(applicationHeaderXml);
-    setAppRawStatus(applicationHeaderXml ? "Generated from Application Header" : "Fill the application header form");
-  }, [applicationHeaderXml]);
+    setBodyRawText(bodyXml);
+    setBodyRawStatus(bodyXml ? "Generated from Body form" : "Fill the body form to generate XML");
+  }, [bodyXml]);
 
-  const clearAll = () => {
-    setFormState({ values: {}, counts: {}, choices: {} });
-    setValidationResult({ hasRun: false, filled: 0, errors: [], warnings: [] });
+  const computedValidation = useMemo(() => {
+    const issues = [];
+    if (detail.bahSchema?.root) {
+      const headerType = detail.bahSchema.root.inlineComplexType || resolveType(detail.bahSchema, detail.bahSchema.root.type);
+      for (const particle of headerType?.children || []) {
+        validateParticleTree({
+          schema: detail.bahSchema,
+          particle,
+          path: detail.bahSchema.root.name,
+          formState,
+          tab: "Header",
+          displayLabel,
+          issues,
+        });
+      }
+    }
+
+    if (detail.bodySchema?.root) {
+      const bodyType = detail.bodySchema.root.inlineComplexType || resolveType(detail.bodySchema, detail.bodySchema.root.type);
+      for (const particle of bodyType?.children || []) {
+        validateParticleTree({
+          schema: detail.bodySchema,
+          particle,
+          path: detail.bodySchema.root.name,
+          formState,
+          tab: "Body",
+          displayLabel,
+          issues,
+        });
+      }
+    }
+
+    const filled = Object.entries(formState.values).filter(([, value]) => value !== "" && value != null).length;
+    return {
+      filled,
+      errors: issues.filter((issue) => issue.level === "error"),
+      warnings: issues.filter((issue) => issue.level === "warning"),
+    };
+  }, [detail.bahSchema, detail.bodySchema, formState]);
+
+  const visibleFieldErrors = useMemo(
+    () => buildErrorMap(computedValidation.errors, validationResult.hasRun, touchedFields),
+    [computedValidation.errors, touchedFields, validationResult.hasRun],
+  );
+
+  const markFieldTouched = (path, touched = true) => {
+    setTouchedFields((current) => ({ ...current, [path]: touched }));
+  };
+
+  const jumpToError = (issue) => {
+    setActiveNav(issue.tab === "Header" ? "apphdr" : "body");
+    setViewMode("interactive");
+    expandPathAncestors(issue.fieldPath, setOpenSections);
+    window.setTimeout(() => {
+      const target = document.querySelector(`[data-field-path="${CSS.escape(issue.fieldPath)}"]`);
+      if (target) {
+        target.scrollIntoView({ block: "center", behavior: "smooth" });
+        target.focus();
+      }
+    }, 100);
   };
 
   const runValidation = () => {
-    const issues = [];
-    const visiblePaths = collectVisibleFieldPaths();
-    const filled = Object.entries(formState.values).filter(([k, v]) => k !== "__raw_override" && Boolean(v)).length;
-    if (detail.schema?.root) {
-      const rootType = resolveType(detail.schema, detail.schema.root.type);
-      for (const particle of rootType?.children || []) {
-        collectValidationIssuesFromParticle(detail.schema, particle, detail.schema.root.name, formState, issues, visiblePaths);
-      }
-    }
     setValidationResult({
       hasRun: true,
-      filled,
-      errors: issues.filter((i) => i.level === "error"),
-      warnings: issues.filter((i) => i.level === "warning"),
+      filled: computedValidation.filled,
+      errors: computedValidation.errors,
+      warnings: computedValidation.warnings,
     });
+    setActiveErrorIndex(0);
     setActiveNav("val");
     setViewMode("interactive");
+    return computedValidation.errors.length === 0;
   };
 
-  const copyXml = async () => {
-    await navigator.clipboard.writeText(activeNav === "apphdr" && viewMode === "raw" ? appRawText : xmlPreview);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1400);
-  };
-
-  const downloadXml = () => {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([xmlPreview], { type: "application/xml;charset=utf-8" }));
-    a.download = `${selectedSpec?.id || "message"}.xml`;
-    a.click();
+  const clearAll = () => {
+    setFormState({
+      values: {
+        ...(detail.bahSchema?.root?.name ? { [`${detail.bahSchema.root.name}.MsgDefIdr`]: selectedSpec?.id || "" } : {}),
+      },
+      counts: {},
+      choices: {},
+    });
+    setTouchedFields({});
+    setOpenSections({});
+    setValidationResult({ hasRun: false, filled: 0, errors: [], warnings: [] });
+    setActiveErrorIndex(0);
   };
 
   const onBodyRawChange = (raw) => {
     setBodyRawText(raw);
-    const next = parseBodyXmlToState(raw, detail.schema, formState);
-    if (!next) {
+    const nextState = parseSchemaXmlToState(raw, detail.bodySchema, formState);
+    if (!nextState) {
       setBodyRawStatus("XML syntax error or Document node not found");
       return;
     }
-    setFormState(next);
+    setFormState(nextState);
     setBodyRawStatus("Body form updated from raw XML");
   };
 
   const onAppRawChange = (raw) => {
     setAppRawText(raw);
-    const next = parseApplicationHeaderXmlToState(raw, formState);
-    if (!next) {
+    const nextState = parseSchemaXmlToState(raw, detail.bahSchema, formState);
+    if (!nextState) {
       setAppRawStatus("XML syntax error or AppHdr node not found");
       return;
     }
-    setFormState(next);
+    setFormState(nextState);
     setAppRawStatus("Application Header updated from raw XML");
+  };
+
+  const handleCopyXml = async () => {
+    if (!runValidation()) return;
+    await navigator.clipboard.writeText(mxEnvelopeXml);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1400);
+  };
+
+  const handleDownloadXml = () => {
+    if (!runValidation()) return;
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([mxEnvelopeXml], { type: "application/xml;charset=utf-8" }));
+    link.download = `${selectedSpec?.id || "message"}.xml`;
+    link.click();
   };
 
   const canShowRaw = activeNav === "apphdr" || activeNav === "body";
@@ -887,11 +983,13 @@ export default function App() {
         <img className="topbar-logo" src={nxdLogo} alt="NXD" />
         <div className="topbar-divider" />
         <span className="topbar-title">NXT SWIFT Message Creator</span>
-        <span className="topbar-sub">{selectedSpec?.definition.name || "MX Message"}</span>
+        <span className="topbar-sub">{selectedSpec?.definition?.name || "MX Message"}</span>
         <div className="topbar-spec">
           <label>Message Type</label>
-          <select value={selectedSpecId} onChange={(e) => setSelectedSpecId(e.target.value)}>
-            {(catalog?.specs || []).map((s) => <option key={s.id} value={s.id}>{s.id}</option>)}
+          <select value={selectedSpecId} onChange={(event) => setSelectedSpecId(event.target.value)}>
+            {(catalog?.specs || []).filter((spec) => !spec.id.endsWith("_BAH")).map((spec) => (
+              <option key={spec.id} value={spec.id}>{spec.id}</option>
+            ))}
           </select>
         </div>
         <div className="topbar-acts">
@@ -901,8 +999,8 @@ export default function App() {
             <button className={`mode-btn ${viewMode === "interactive" ? "on" : ""}`} onClick={() => setViewMode("interactive")}>Interactive</button>
             <button className={`mode-btn ${viewMode === "raw" ? "on" : ""}`} onClick={() => canShowRaw && setViewMode("raw")} disabled={!canShowRaw}>Raw</button>
           </div>
-          <button className="btn btn-grn" onClick={copyXml}>{copied ? "Copied" : "Copy XML"}</button>
-          <button className="btn btn-pri" onClick={downloadXml}>Download</button>
+          <button className="btn btn-grn" onClick={handleCopyXml}>{copied ? "Copied" : "Copy XML"}</button>
+          <button className="btn btn-pri" onClick={handleDownloadXml}>Download</button>
         </div>
       </div>
 
@@ -910,33 +1008,63 @@ export default function App() {
         <div className="desktop-frame">
           <div className="workspace-titlebar">
             <div className="workspace-title">
-              MX Message: {selectedSpec?.id || "New"} - {selectedSpec?.definition.name || "Message"}
+              MX Message: {selectedSpec?.id || "New"} - {selectedSpec?.definition?.name || "Message"}
             </div>
           </div>
           <div className="workspace-tabs">
-            {NAV.filter((n) => n.id !== "ph").map((n) => (
+            {NAV.map((item) => (
               <button
-                key={n.id}
-                className={`workspace-tab ${activeNav === n.id ? "on" : ""}`}
+                key={item.id}
+                className={`workspace-tab ${activeNav === item.id ? "on" : ""}`}
                 onClick={() => {
-                  setActiveNav(n.id);
-                  if (n.id === "val") setViewMode("interactive");
+                  setActiveNav(item.id);
+                  if (item.id === "val") setViewMode("interactive");
                 }}
-                title={n.title}
               >
-                {n.title}
+                {item.title}
               </button>
             ))}
           </div>
 
           <div className="form-area">
-            {error ? <div className="vi er" style={{ marginBottom: 12 }}><span className="vi-icon">✕</span><div>{error}</div></div> : null}
+            {error ? <div className="vi er" style={{ marginBottom: 12 }}><span className="vi-icon">E</span><div>{error}</div></div> : null}
 
             {viewMode === "interactive" || !canShowRaw ? (
               <>
-                {activeNav === "apphdr" && <ApplicationHeaderPanel selectedSpec={selectedSpec} formState={formState} setFormState={setFormState} />}
-                {activeNav === "body" && detail.schema && <BodyPanel selectedSpec={selectedSpec} schema={detail.schema} formState={formState} setFormState={setFormState} />}
-                {activeNav === "val" && <ValidationPanel xmlPreview={xmlPreview} validationResult={validationResult} onRunValidation={runValidation} />}
+                {activeNav === "apphdr" ? (
+                  <ApplicationHeaderPanel
+                    schema={detail.bahSchema}
+                    formState={formState}
+                    setFormState={setFormState}
+                    fieldErrors={visibleFieldErrors}
+                    markFieldTouched={markFieldTouched}
+                    openSections={openSections}
+                    setOpenSections={setOpenSections}
+                  />
+                ) : null}
+
+                {activeNav === "body" && detail.bodySchema ? (
+                  <BodyPanel
+                    selectedSpec={selectedSpec}
+                    schema={detail.bodySchema}
+                    formState={formState}
+                    setFormState={setFormState}
+                    fieldErrors={visibleFieldErrors}
+                    markFieldTouched={markFieldTouched}
+                    openSections={openSections}
+                    setOpenSections={setOpenSections}
+                  />
+                ) : null}
+
+                {activeNav === "val" ? (
+                  <ValidationPanel
+                    validationResult={validationResult}
+                    activeErrorIndex={activeErrorIndex}
+                    setActiveErrorIndex={setActiveErrorIndex}
+                    onRunValidation={runValidation}
+                    onJumpToError={jumpToError}
+                  />
+                ) : null}
               </>
             ) : (
               <div className="raw-workspace">
@@ -948,7 +1076,7 @@ export default function App() {
                   className="raw-workspace-textarea"
                   spellCheck="false"
                   value={rawContent}
-                  onChange={(e) => rawOnChange(e.target.value)}
+                  onChange={(event) => rawOnChange(event.target.value)}
                   placeholder="XML output appears here as you fill the form..."
                 />
               </div>
@@ -957,7 +1085,7 @@ export default function App() {
         </div>
       </div>
 
-      <div id="xml_out" style={{ display: "none" }}>{xmlEscape(xmlPreview)}</div>
+      <div id="xml_out" style={{ display: "none" }}>{xmlEscape(mxEnvelopeXml)}</div>
     </>
   );
 }
